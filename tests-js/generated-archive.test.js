@@ -406,7 +406,7 @@ test("the 2026 Putrajaya Banner replaces only its scheduled placeholder with 18 
   assert.ok(searchIndex[id].includes("China-M'sia Friendship Garden") && searchIndex[id].includes("Taman Seri Empangan"));
   const statistics = expandAnalytics(analyticsPayload).events.find((entry) => entry.id === id);
   assert.deepEqual(statistics.missions.map((mission) => mission.id), detail.missions.map((mission) => mission.id));
-  assert.equal(archive.events.find((entry) => entry.id === "scheduled-md-2026-shanghai").missionCount, 18);
+  assert.equal(archive.events.find((entry) => entry.id === "md-2026-shanghai-eac8").missionCount, 18);
 });
 
 test("Putrajaya's November 22 Intel snapshot keeps source statistics and the original mission order", async () => {
@@ -424,23 +424,52 @@ test("Putrajaya's November 22 Intel snapshot keeps source statistics and the ori
   }
 });
 
-test("2026 Shanghai retains its confirmed total before mission details are published", async () => {
-  const analytics = expandAnalytics(analyticsPayload);
-  for (const [id, date] of [["scheduled-md-2026-shanghai", "2026-11-29"]]) {
-    const matches = archive.events.filter((event) => event.id === id);
-    assert.equal(matches.length, 1);
-    const [event] = matches;
-    assert.equal(event.date, date);
-    assert.equal(event.year, 2026);
-    assert.equal(event.status, "scheduled");
-    assert.equal(event.missionCount, 18);
-    const detail = JSON.parse(await readFile(new URL(event.detailPath, publicRoot), "utf8"));
-    assert.equal(detail.missionCount, 18);
-    assert.deepEqual(detail.missions, []);
-    const statistics = analytics.events.find((event) => event.id === id);
-    assert.equal(statistics.missionCount, 18);
-    assert.deepEqual(statistics.missions, []);
+test("the 2026 Shanghai Banner replaces its own placeholder with 18 published missions", async () => {
+  const id = "md-2026-shanghai-eac8";
+  const matches = archive.events.filter((event) => event.id === id);
+  assert.equal(matches.length, 1);
+  assert.equal(archive.events.some((event) => event.id === "scheduled-md-2026-shanghai"), false);
+  const [event] = matches;
+  assert.equal(event.title, "MD 2026: Shanghai");
+  assert.equal(event.city, "Shanghai");
+  assert.equal(event.countryCode, "CN");
+  assert.equal(event.date, "2026-11-29");
+  assert.equal(event.year, 2026);
+  assert.equal(event.status, "online", "mission publication does not imply the event has already taken place");
+  assert.equal(event.missionDayType, "md-standard");
+  assert.equal(event.missionCount, 18);
+  assert.equal(event.picture, "https://api.bannergress.com/bnrs/pictures/01d5a1e04f146d1d71f53333d3efa0ac");
+  assert.equal(event.lat, 31.11705);
+  assert.equal(event.lng, 121.2675);
+  assert.equal(event.averageRating, null);
+  assert.equal(event.completions, null);
+  assert.equal(event.missionDistanceSampleCount, 18);
+  assert.ok(Math.abs(event.averageMissionDistanceMeters - 481.6666666666667) < 1e-9);
+  assert.equal(event.missionTimeSampleCount, 0);
+  assert.equal(event.averageMissionTimeMilliseconds, null, "zero API duration is unknown, not a measured zero");
+  assert.equal(event.tags, undefined, "do not infer a mosaic label from portrait artwork");
+  const detail = JSON.parse(await readFile(new URL(event.detailPath, publicRoot), "utf8"));
+  assert.equal(detail.timezone, "Asia/Shanghai");
+  assert.equal(detail.date, detail.endDate);
+  assert.equal(detail.picture, event.picture);
+  assert.equal(detail.onlineMissionCount, 18);
+  assert.equal(detail.offlineMissionCount, 0);
+  assert.equal(detail.missions.length, 18);
+  assert.deepEqual(detail.missions.map((mission) => mission.index), Array.from({ length: 18 }, (_, i) => i + 1));
+  assert.equal(new Set(detail.missions.map((mission) => mission.id)).size, 18);
+  assert.ok(detail.missions.every((mission) => mission.status === "published" && !mission.offline));
+  assert.ok(detail.missions.every((mission) => ["author", "authorFaction", "rating", "completions", "timeMilliseconds"].every((key) => mission[key] === null)));
+  assert.equal(detail.missions[0].id, "bbdd727d613f4236b36d7617fae88e8b.1c");
+  assert.equal(detail.missions[0].title, "MD 2026: Shanghai, 马相伯故居");
+  assert.equal(detail.missions[17].id, "62a14ab9ff7a4361b0416a9c99696bc6.1c");
+  assert.equal(detail.missions[17].title, "MD 2026: Shanghai, 李白烈士故居");
+  assert.ok(searchIndex[id].includes("马相伯故居") && searchIndex[id].includes("李白烈士故居"));
+  const statistics = expandAnalytics(analyticsPayload).events.find((entry) => entry.id === id);
+  for (const key of ["id", "title", "author", "authorFaction", "rating", "completions", "distanceMeters", "timeMilliseconds"]) {
+    assert.deepEqual(statistics.missions.map((mission) => mission[key]), detail.missions.map((mission) => mission[key]));
   }
+  assert.equal(archive.events.find((entry) => entry.id === "scheduled-md-2026-bellevue").status, "scheduled");
+  assert.equal(archive.events.find((entry) => entry.id === "scheduled-md-2026-guangzhou").status, "scheduled");
 });
 
 test("mission search text is deferred to a complete standalone index", () => {
