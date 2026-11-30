@@ -18,4 +18,9 @@ test("published MDTrace statistics retain attribution, licence and transformatio
   assert.ok(credits.includes("not unique event participants"));
   assert.ok(credits.includes("not a new collection by MD Atlas"));
   assert.ok(credits.includes("2026-11-08 05:00:05"));
+  assert.ok(credits.includes("MD 2026: Shanghai"));
+  assert.ok(readme.includes("MD 2026: Shanghai"));
+  assert.ok(credits.includes("dd93d75b6bc7db3d9ef47d68104fac20b410f970"));
+  assert.ok(credits.includes("2026-11-30 04:00:05–04:00:53"));
+  assert.ok(credits.includes("not unique event attendance"));
 });
