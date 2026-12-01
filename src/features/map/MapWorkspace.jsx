@@ -1,7 +1,7 @@
 import { lazy, Suspense } from "react";
 import { ListFilter } from "lucide-react";
 import { useLanguage } from "../../i18n.jsx";
-import { eventMapTitle } from "../../utils/eventMapLabel";
+import { MapSelectionSummary } from "./MapSelectionSummary.jsx";
 import { EventDetail } from "../../components/EventDetail";
 import { EventFeed } from "../../components/EventFeed";
 import { ViewLoading } from "../../shared/ui/ViewLoading";
@@ -24,7 +24,7 @@ export function MapWorkspace({
   detailOpen,
   onCloseDetail,
 }) {
-  const { formatNumber, t } = useLanguage();
+  const { t } = useLanguage();
 
   return (
     <>
@@ -38,22 +38,7 @@ export function MapWorkspace({
 
       {selectedEvent ? (
         <div className="selection-strip">
-          <i />
-          <strong title={eventMapTitle(selectedEvent)}>{eventMapTitle(selectedEvent)}</strong>
-          <span>/</span>
-          <time>{selectedEvent.date ?? t("dateUnknown")}</time>
-          <span>/</span>
-          <b>
-            {selectedEvent.missionCount != null
-              ? `${formatNumber(selectedEvent.missionCount)} ${t("missions")}`
-              : t("unknownMissionCount")}
-          </b>
-          <span>/</span>
-          <b>
-            {typeof selectedEvent.averageRating === "number"
-              ? `${selectedEvent.averageRating.toFixed(1)}%`
-              : t("noRating")}
-          </b>
+          <MapSelectionSummary event={selectedEvent} />
         </div>
       ) : null}
 

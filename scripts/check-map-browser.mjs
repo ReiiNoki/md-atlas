@@ -385,6 +385,8 @@ try {
   })()`);
   await send("Input.dispatchMouseEvent", { type: "mouseMoved", ...point });
   await waitFor(() => visible(".mission-map-popup__body"), "marker popup");
+  assert.equal(await evaluate("document.querySelector('.mission-map-popup__body').children.length"), 2,
+    "Activity popup shows only title and location/date, without center-calculation explanation");
   assert.equal(await evaluate("document.querySelector('.mission-map-popup__body strong').textContent"), defaultMapEvent.title,
     "Map center and highlighted marker must be the nearest upcoming activity");
   assert.ok(await evaluate(`document.querySelector('.mission-map-popup__body span').textContent.includes(${JSON.stringify(defaultMapLocationZh)})`));

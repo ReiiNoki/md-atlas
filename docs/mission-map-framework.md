@@ -1,0 +1,18 @@
+# Activity mission maps
+
+The frontend does not generate map geometry for visitors. When an activity map is opened and badges are missing from its local asset, it makes one public Bannergress banner-detail request for that activity, without credentials. It consumes only `id` and `picture` for matching mission GUIDs. Coordinates and controls render independently; failures leave placeholders and exiting cancels the request. Data maintenance prepares one static JSON asset for each activity that should have a map. Geometry and badges are downloaded only after opening that activity's mission map. Other activities remain unchanged.
+
+## Add an activity
+
+1. Prepare an asset such as `public/prototypes/<event-id>-missions.json`, separately from `public/data`. The root has `eventId` and `missions`. Include one row per published mission GUID. Each row has `id`, `points` (`[longitude, latitude]` pairs), and matching `portalNames`. For saved step records, include matching one-based `stepIndices` in original order; use empty arrays for a mission with no coordinates, and `missingPoints` if known. Keep gaps in the indices. At least one mission must have a known point.
+2. Copy Bannergress `missions[].picture` by GUID as `icon` (HTTPS `lh3.googleusercontent.com`), or leave it null. No per-image manual audit is required. The UI uses a diamond if the address is absent or the image fails. Do not duplicate metrics; titles, ratings, distances and Intel links come from the activity's existing detail file.
+3. Add an entry keyed by the published event ID in `src/domain/mission-map-catalog.json`. Specify `asset` (relative to `public`), `geometry` (`recorded-steps` for saved steps, or `published-any-order` only for verified published any-order geometries), and `sources` (HTTPS links with labels; mark mandatory credit and license links with `required: true` to include them in the map attribution control rather than the task panel). Existing complete published any-order geometries can omit `stepIndices`; ordinary saved records cannot.
+4. Run frontend check and browser smoke. Click “View mission map” in the event detail, or open `/#missionMap=<event-id>`. Verify assets, line gaps, attribution, mobile selection and cleanup. No map component, translation, or route changes are needed to register an event. Registration enables the feature for that activity; no automatic catalog-wide import is run.
+
+## Current coverage
+
+All 784 Mission Day activities with local task points are registered. Guangzhou and Bellevue scheduled entries have no task points and remain unregistered. Archive-only non-MD mission sets are not part of the activity map. The two Shanghai entries retain their previously verified badge and geometry assets. The other 782 use locally recorded steps and load original badges from Bannergress on demand. There is no bulk API import or request on the ordinary map.
+
+To refresh the automatically generated frontend assets, run `node frontend/scripts/enable-local-mission-maps.mjs`. It reads `data-tools/data/mission_cards.json` and published event/detail files without modifying those inputs, validates GUID matches and geometry for every entry, and writes only the generated map asset directory and catalog. It preserves custom catalog entries outside `prototypes/mission-maps/` (including both Shanghai entries). This is an explicit frontend asset step, not part of the build or business-data pipeline.
+
+The two Shanghai entries exercise the two supported geometry policies. The original legacy Shanghai 2026 URL remains supported. All lines are schematic, not walking directions or required order. For the current Shanghai sources see [Shanghai mission maps](shanghai-mission-maps.md).

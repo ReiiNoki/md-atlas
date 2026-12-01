@@ -1,18 +1,18 @@
 @layer tokens {
   :root {
     color-scheme: dark;
-    --color-page: #0b1014;
-    --color-surface: #11191e;
-    --color-surface-raised: #162127;
-    --color-surface-hover: #1b2930;
-    --color-divider: #293940;
+    --color-page: #030d12;
+    --color-surface: #061923;
+    --color-surface-raised: #0a2431;
+    --color-surface-hover: #0d3040;
+    --color-divider: #193e4c;
     --color-border: var(--color-divider);
     --color-text: #e5ecef;
-    --color-text-secondary: #a9bac2;
-    --color-text-muted: #8fa2ac;
+    --color-text-secondary: #adcbd3;
+    --color-text-muted: #89adb9;
     --color-cyan: #42d6df;
     --color-cyan-soft: #8ee9ed;
-    --color-amber: #f2c14e;
+    --color-amber: #ffd600;
     --color-green: #63d98b;
     --color-red: #e16b68;
     --color-blue: #72a9df;
@@ -40,8 +40,8 @@
     --text-title: 28px;
     --topbar-height: 64px;
     --statusbar-height: 54px;
-    --radius-sm: 6px;
-    --radius-md: 8px;
+    --radius-sm: 2px;
+    --radius-md: 2px;
     --shadow-panel: 0 16px 36px rgb(0 0 0 / 18%);
   }
 }

@@ -16,10 +16,11 @@ import { StatusBadge } from "./StatusBadge";
 import { useLanguage } from "../i18n.jsx";
 import { eventMapLocation, eventMapTitle } from "../utils/eventMapLabel";
 import { eventActivityType } from "../domain/activityTypes";
+import { hasMissionMap, missionMapLink, missionMapEntryLabel } from "../domain/missionMaps.js";
 
 const formatCoordinate = (value, positive, negative, fallback) => {
   if (typeof value !== "number") return fallback;
-  return `${Math.abs(value).toFixed(4)}° ${value >= 0 ? positive : negative}`;
+  return `${Math.abs(value).toFixed(2)}° ${value >= 0 ? positive : negative}`;
 };
 
 const hasCoordinates = (event) =>
@@ -147,6 +148,7 @@ export function EventDetail({
       </div>
 
       <div className="detail-panel__body" key={event.id}>
+      {hasMissionMap(event.id) ? <a className="command-button mission-map-entry" data-mission-map-entry href={missionMapLink(event.id, import.meta.env.BASE_URL)}><Route size={16} />{missionMapEntryLabel(language)}</a> : null}
       <div className="detail-art">
         <span className="detail-art__axis detail-art__axis--x" />
         <span className="detail-art__axis detail-art__axis--y" />
@@ -207,10 +209,11 @@ export function EventDetail({
           <dt>{t("completions")}</dt>
           <dd>{event.completions != null ? formatNumber(event.completions) : t("noRating")}</dd>
         </div>
-        <div className="event-facts__wide">
+        <div>
           <dt>{t("coordinates")}</dt>
-          <dd>
-            {formatCoordinate(event.lat, "N", "S", t("noRating"))}, {formatCoordinate(event.lng, "E", "W", t("noRating"))}
+          <dd className="event-facts__coordinates">
+            <span>{formatCoordinate(event.lat, "N", "S", t("noRating"))},</span>{" "}
+            <span>{formatCoordinate(event.lng, "E", "W", t("noRating"))}</span>
           </dd>
         </div>
       </dl>

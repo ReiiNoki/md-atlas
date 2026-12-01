@@ -1,0 +1,1858 @@
+{
+  "eventId": "md-shanghai-09d6",
+  "prototype": true,
+  "source": {
+    "banner": "https://bannergress.com/banner/md-shanghai-09d6",
+    "attribution": "Bannergress",
+    "inputSha256": "cc80df333e343933d20b914d725ed311fb95f204d347845ca163c792be67f3b8",
+    "badges": {
+      "api": "https://api.bannergress.com/bnrs/md-shanghai-09d6",
+      "attribution": "Bannergress",
+      "fetchedAt": "2026-12-01T10:59:15.212Z",
+      "responseSha256": "c862281a072bb3ef5075e2cd715db0ef712928d9aad6d7b08bba97036fa5548e",
+      "fields": [
+        "missions[].id",
+        "missions[].picture"
+      ]
+    },
+    "meaning": "Original badges and known point locations; schematic lines connect adjacent saved steps only and break at missing coordinates. Not required order or navigation."
+  },
+  "missions": [
+    {
+      "id": "966f8709ef614630b3765a02ffc7f1dc.1c",
+      "index": 1,
+      "title": "No.1 Yaohan Nextage/八佰伴商厦",
+      "type": null,
+      "icon": "https://lh3.googleusercontent.com/zOsWd4BW4C9aVV5w-eScZp1EzsqCnsXd-4dM1ghk8HeVoqLqinZhw0jCkYAHJgE1HpMupG3JdVveeiOmcyxqSg",
+      "points": [
+        [
+          121.5121,
+          31.230908
+        ],
+        [
+          121.511792,
+          31.230252
+        ],
+        [
+          121.511699,
+          31.230842
+        ],
+        [
+          121.512021,
+          31.231181
+        ],
+        [
+          121.51266,
+          31.231463
+        ],
+        [
+          121.511377,
+          31.231325
+        ]
+      ],
+      "portalNames": [
+        "Sculpture of Donald Duck",
+        "Statue- Giraffe（长颈鹿）",
+        "The Statue Family",
+        "Statue - Nude Woman（裸女）",
+        "Abstract Sculpture 1",
+        "象鼻头"
+      ],
+      "stepIndices": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "missingPoints": 0
+    },
+    {
+      "id": "88cda48c61f74900a36a01a103984894.1c",
+      "index": 2,
+      "title": "1933 Old Millfun/1933老场坊",
+      "type": null,
+      "icon": "https://lh3.googleusercontent.com/beJbjGYRmqHmIWiTzgiLCqt1opSBgqN2XA4irMqitTZONyHuCvz8SrBDoGLX8GWg2mVGuqd9hyefIbC1rEIo",
+      "points": [
+        [
+          121.487335,
+          31.256297
+        ],
+        [
+          121.487085,
+          31.256623
+        ],
+        [
+          121.486984,
+          31.257165
+        ],
+        [
+          121.486718,
+          31.257417
+        ],
+        [
+          121.485907,
+          31.25777
+        ],
+        [
+          121.48554,
+          31.257765
+        ]
+      ],
+      "portalNames": [
+        "金马",
+        "1933",
+        "Shangtex 上海纺织",
+        "1933老场坊",
+        "老洋行1913大钟",
+        "老洋行水龙头"
+      ],
+      "stepIndices": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "missingPoints": 0
+    },
+    {
+      "id": "2c63aede615b4a138b231687bae9d1b9.1c",
+      "index": 3,
+      "title": "Bars on Hengshan Road/衡山路酒吧一条街",
+      "type": null,
+      "icon": "https://lh3.googleusercontent.com/naiZD1shzZFpbl3glu015HqERQsZ3GbisnfNZO92V5lrSlpnETAp62AtuFwiG11rxgHn8y8ODVpu6ub1vxCRrQ",
+      "points": [
+        [
+          121.447555,
+          31.2108
+        ],
+        [
+          121.445566,
+          31.210606
+        ],
+        [
+          121.444673,
+          31.210642
+        ],
+        [
+          121.443524,
+          31.209128
+        ],
+        [
+          121.44341,
+          31.208397
+        ],
+        [
+          121.442847,
+          31.208004
+        ],
+        [
+          121.44114,
+          31.205879
+        ]
+      ],
+      "portalNames": [
+        "The Camel Sport Bar",
+        "绿色厨房",
+        "Shanghai Brewery",
+        "塔楼",
+        "Church Art",
+        "704所",
+        "12 at Hengshan"
+      ],
+      "stepIndices": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "missingPoints": 0
+    },
+    {
+      "id": "77ad19a61c77463196d62c6b96c8be1a.1c",
+      "index": 4,
+      "title": "Chen Yi Square/陈毅广场",
+      "type": null,
+      "icon": "https://lh3.googleusercontent.com/7KIU2vGRBgrgoWi80lG6Dz1jHtjfvVH0eNltPzwrfKZ3WMhyeK8svSxpo62NgXST5qhKhZAw7xugTKTIx2Y",
+      "points": [
+        [
+          121.485947,
+          31.241115
+        ],
+        [
+          121.48598,
+          31.24127
+        ],
+        [
+          121.485937,
+          31.240169
+        ],
+        [
+          121.486222,
+          31.238193
+        ],
+        [
+          121.486307,
+          31.237797
+        ]
+      ],
+      "portalNames": [
+        "陈毅市长像",
+        "The Bund at night - Shanghai",
+        "The Bund - Shanghai",
+        "牛4",
+        "Power Cube at SH"
+      ],
+      "stepIndices": [
+        1,
+        2,
+        4,
+        5,
+        6
+      ],
+      "missingPoints": 1
+    },
+    {
+      "id": "42d191e960624964b5f181ffd1a448ca.1c",
+      "index": 5,
+      "title": "Customs House, Shanghai/上海海关大楼",
+      "type": null,
+      "icon": "https://lh3.googleusercontent.com/P_QIijEETMf9whv4VMvGM0UNM7W8p2HtMmfoasXboIisLZNP59OCOExLlXXqqBtLTh7Ko17YIpxzVhDQbR4owQ",
+      "points": [
+        [
+          121.486285,
+          31.237299
+        ],
+        [
+          121.485676,
+          31.237948
+        ],
+        [
+          121.485641,
+          31.238141
+        ],
+        [
+          121.485497,
+          31.238559
+        ],
+        [
+          121.485333,
+          31.240152
+        ],
+        [
+          121.485382,
+          31.239992
+        ]
+      ],
+      "portalNames": [
+        "The Bund Bull",
+        "上海浦东发展银行",
+        "别吵我",
+        "外滩万国建筑之二",
+        "友邦大厦浮雕",
+        "招行黑獅"
+      ],
+      "stepIndices": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "missingPoints": 0
+    },
+    {
+      "id": "fe8c012eb9aa493383ff0dadadb1ad2f.1c",
+      "index": 6,
+      "title": "Duolun Road/多伦路",
+      "type": null,
+      "icon": "https://lh3.googleusercontent.com/lyZ2mifkDSyCNJcScTx7PyrzdkqPnuJwMtCknyAuqcZyQsfjNpRj7DgCmHuJu2_qQbihBcJbhb1X--QYQO8",
+      "points": [
+        [
+          121.477148,
+          31.265355
+        ],
+        [
+          121.477432,
+          31.264742
+        ],
+        [
+          121.477099,
+          31.264451
+        ],
+        [
+          121.477502,
+          31.264087
+        ],
+        [
+          121.477789,
+          31.264099
+        ],
+        [
+          121.478333,
+          31.263976
+        ],
+        [
+          121.479132,
+          31.263642
+        ]
+      ],
+      "portalNames": [
+        "1933大上海",
+        "多伦路壁画",
+        "卓别林像",
+        "多伦路老电影",
+        "鸿德堂",
+        "多伦路矛盾",
+        "多伦路东门"
+      ],
+      "stepIndices": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "missingPoints": 0
+    },
+    {
+      "id": "48c560d4431e4f78b6c6194363ce9eeb.1c",
+      "index": 7,
+      "title": "East Nanjing Road/南京路步行街",
+      "type": null,
+      "icon": "https://lh3.googleusercontent.com/BlIH21nueXVb1ofC-EYnHF7LwgjeWBoJY0VuGN21qbry2vFgsm_rPcdnnDfDHiXb6Yr5uSsoCVtA6iRKtHXh",
+      "points": [
+        [
+          121.473279,
+          31.23725
+        ],
+        [
+          121.473881,
+          31.237634
+        ],
+        [
+          121.478477,
+          31.238683
+        ],
+        [
+          121.479783,
+          31.239541
+        ],
+        [
+          121.480672,
+          31.239843
+        ],
+        [
+          121.478118,
+          31.238604
+        ]
+      ],
+      "portalNames": [
+        "永安百货",
+        "沈大成",
+        "王开照相",
+        "南京路步行街 Nanjing Road East",
+        "南京东路碑",
+        "Nanjing Road"
+      ],
+      "stepIndices": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "missingPoints": 0
+    },
+    {
+      "id": "43ee1fd7a16d44eea7def3e849a25be2.1c",
+      "index": 8,
+      "title": "Expo Boulevard/世博轴",
+      "type": null,
+      "icon": "https://lh3.googleusercontent.com/EJMpggi6OkKQCWeYPeL3gZPmoPrzLwqlYNtbbe6OxvyHrki5ybmIh8hsnhi2V4eOo46_wDGTvzAUEEK62cXt",
+      "points": [
+        [
+          121.488838,
+          31.187106
+        ],
+        [
+          121.487861,
+          31.1863
+        ],
+        [
+          121.487574,
+          31.186522
+        ],
+        [
+          121.488271,
+          31.184374
+        ],
+        [
+          121.488571,
+          31.18384
+        ],
+        [
+          121.489137,
+          31.185485
+        ]
+      ],
+      "portalNames": [
+        "八号线中华艺术宫站",
+        "三叠泉",
+        "The River Mall",
+        "世博源网格",
+        "海豚",
+        "中华艺术宫"
+      ],
+      "stepIndices": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "missingPoints": 0
+    },
+    {
+      "id": "857c4bc30eaa499a8ac66c6687b94d11.1c",
+      "index": 9,
+      "title": "Fudan University/复旦大学",
+      "type": null,
+      "icon": "https://lh3.googleusercontent.com/xT5jhQEe1OkyHXvEk5qL-9XbXJTHY3kysuuqpj5mKp_u0kl2QKsC-ZAnZ3BJF4OKtCMZRxbhH-fuQgJD7KNw",
+      "points": [
+        [
+          121.499518,
+          31.298813
+        ],
+        [
+          121.499152,
+          31.299522
+        ],
+        [
+          121.500999,
+          31.300735
+        ],
+        [
+          121.500935,
+          31.301685
+        ],
+        [
+          121.500311,
+          31.301454
+        ],
+        [
+          121.499153,
+          31.300053
+        ],
+        [
+          121.500136,
+          31.300281
+        ]
+      ],
+      "portalNames": [
+        "复旦大学",
+        "The Statue of Mao Zedong",
+        "能量发生器",
+        "Guanghua Building",
+        "驴背诗思",
+        "FDU可爱的牌子",
+        "天外飞石"
+      ],
+      "stepIndices": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "missingPoints": 0
+    },
+    {
+      "id": "0966dd2fb36845f8997ead7730bf2ded.1c",
+      "index": 10,
+      "title": "Fuxing Park/复兴公园",
+      "type": null,
+      "icon": "https://lh3.googleusercontent.com/-U3AxoTrysM8RHyBIJbwsh50hVlcuidbvsnk8MuI79RiHaR-MHX8k4zst-64m2bdpBmXeqtfQn-WoM3kzDw",
+      "points": [
+        [
+          121.464543,
+          31.219859
+        ],
+        [
+          121.464906,
+          31.219724
+        ],
+        [
+          121.464802,
+          31.219307
+        ],
+        [
+          121.463394,
+          31.219656
+        ],
+        [
+          121.463196,
+          31.219428
+        ],
+        [
+          121.463477,
+          31.219212
+        ]
+      ],
+      "portalNames": [
+        "马恩雕像广场",
+        "马恩广场标牌",
+        "沉床花坛景区",
+        "公园小孩噴泉",
+        "复兴公园西门",
+        "Wooden Gazebo"
+      ],
+      "stepIndices": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "missingPoints": 0
+    },
+    {
+      "id": "3a4a6059590d4cacbeeeae9a356e7d27.1c",
+      "index": 11,
+      "title": "Grand Gateway/港汇广场",
+      "type": null,
+      "icon": "https://lh3.googleusercontent.com/GEicOl3nQ1FskEcwqwm1WZ9bYYvNnCLIe6NW91MdwcCpsrsAdGGR6hZYtL5WJwmoAnWFwT1NupHrtHQO5IVh",
+      "points": [
+        [
+          121.43251,
+          31.196338
+        ],
+        [
+          121.4323,
+          31.196445
+        ],
+        [
+          121.433441,
+          31.196083
+        ],
+        [
+          121.433233,
+          31.195932
+        ],
+        [
+          121.432993,
+          31.196049
+        ],
+        [
+          121.433695,
+          31.195526
+        ]
+      ],
+      "portalNames": [
+        "街头演奏",
+        "打电话的女士",
+        "Gateway 66 Plaza XJH",
+        "钟楼",
+        "Grandgateway Fountain",
+        "东方商厦"
+      ],
+      "stepIndices": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "missingPoints": 0
+    },
+    {
+      "id": "4e0b7843fe004bd58afb3bb919b39625.1c",
+      "index": 12,
+      "title": "Huai Hai Road/淮海路",
+      "type": null,
+      "icon": "https://lh3.googleusercontent.com/C_kaDHzXng3bV3tmL6_Bz5C1JnoG1vyK27P3nUEYK66QPf3TcLV8LAOI5dio29B889usnNhsssZZr3Xn7SBb",
+      "points": [
+        [
+          121.447819,
+          31.215989
+        ],
+        [
+          121.45149,
+          31.217671
+        ],
+        [
+          121.451906,
+          31.217868
+        ],
+        [
+          121.453121,
+          31.218197
+        ],
+        [
+          121.453646,
+          31.21801
+        ],
+        [
+          121.456738,
+          31.21983
+        ],
+        [
+          121.463797,
+          31.222122
+        ],
+        [
+          121.467491,
+          31.224014
+        ],
+        [
+          121.469169,
+          31.225258
+        ]
+      ],
+      "portalNames": [
+        "聂耳旧居",
+        "贝壳上的大象",
+        "上海旅游节吉祥物乐乐雕塑",
+        "MCM",
+        "IAPM Hall",
+        "国泰电影院 Cathay Theatre",
+        "上海舊貨",
+        "Yanzhong Park",
+        "K11"
+      ],
+      "stepIndices": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        7,
+        8,
+        9,
+        10
+      ],
+      "missingPoints": 1
+    },
+    {
+      "id": "26a8d07149aa44e59cb4d0aa6498c5b8.1c",
+      "index": 13,
+      "title": "JiaoTong University Xuhui Campus/交大徐汇",
+      "type": null,
+      "icon": "https://lh3.googleusercontent.com/nPFwtGwAojB0GBQTlxclqMG0w0_Flq3cEVSceHXuoUf7L-95ELl_dcToLqgg3YeBv8dAX_ZOM2O1vxHg8l4",
+      "points": [
+        [
+          121.431752,
+          31.200575
+        ],
+        [
+          121.43155,
+          31.20066
+        ],
+        [
+          121.43113,
+          31.200719
+        ],
+        [
+          121.430029,
+          31.201038
+        ],
+        [
+          121.430956,
+          31.202349
+        ],
+        [
+          121.430067,
+          31.202206
+        ],
+        [
+          121.428649,
+          31.202083
+        ],
+        [
+          121.428336,
+          31.201572
+        ],
+        [
+          121.428086,
+          31.201491
+        ]
+      ],
+      "portalNames": [
+        "Shanghai Jiaotong University",
+        "南洋公学",
+        "SJTU OLD Library",
+        "江姓学长题词纪念碑",
+        "钱学森图书馆",
+        "SJTU 54纪念柱",
+        "科学馆",
+        "安泰经管学院（包兆龙图书馆）",
+        "SJTU Law School"
+      ],
+      "stepIndices": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "missingPoints": 1
+    },
+    {
+      "id": "3b3db4b683e648f5aebf16a7ce3254e6.1c",
+      "index": 14,
+      "title": "Jing'an Sculpture Park/静安雕塑公园",
+      "type": null,
+      "icon": "https://lh3.googleusercontent.com/Tr27he2qI1MHBRFcqk2fZoYBAyIn7jlprrw3m2PnA4lko8AYWN3VsSV8G887kqeq5FIFHwWN8DIzU1Vs1yOfSg",
+      "points": [
+        [
+          121.45746,
+          31.235342
+        ],
+        [
+          121.458317,
+          31.235863
+        ],
+        [
+          121.458817,
+          31.236048
+        ],
+        [
+          121.459178,
+          31.236536
+        ],
+        [
+          121.45991,
+          31.237136
+        ],
+        [
+          121.459915,
+          31.236455
+        ]
+      ],
+      "portalNames": [
+        "足印蚂蚁",
+        "美丽时刻",
+        "男低音",
+        "铁牛1",
+        "一切皆有可能",
+        "静安雕塑公园 城市容量"
+      ],
+      "stepIndices": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "missingPoints": 0
+    },
+    {
+      "id": "767b08923e2e4430af82c068de5a3f92.1c",
+      "index": 15,
+      "title": "Jing’an Temple/静安寺",
+      "type": null,
+      "icon": "https://lh3.googleusercontent.com/i4TwhYCb3o0fEQbQMa9BUyEJhP3zIKBlVmF6tlB_JQXbtphFzmyNuoi3v6pi2zXPDZVvz8fHBrdvwqzKMCky",
+      "points": [
+        [
+          121.440994,
+          31.224869
+        ],
+        [
+          121.441001,
+          31.225
+        ],
+        [
+          121.440611,
+          31.224798
+        ],
+        [
+          121.440335,
+          31.225679
+        ],
+        [
+          121.440943,
+          31.22485
+        ]
+      ],
+      "portalNames": [
+        "Jing'an Temple",
+        "Jing'an Temple",
+        "静安寺站",
+        "Jing'an Temple - Pagoda",
+        "狮子"
+      ],
+      "stepIndices": [
+        1,
+        2,
+        4,
+        5,
+        6
+      ],
+      "missingPoints": 1
+    },
+    {
+      "id": "625441454e4a48f2ad3ac260c105ee97.1c",
+      "index": 16,
+      "title": "Monument to the People's Heroes/人民英雄纪念碑",
+      "type": null,
+      "icon": "https://lh3.googleusercontent.com/S30R4dv8O6-_O88gu3dr0DokKOm5SPOVDKJgVEK73BPzNkmkRv5oI8hFZgRArPjBo7P6ACYOG08cNfSd3KdIww",
+      "points": [
+        [
+          121.486951,
+          31.244222
+        ],
+        [
+          121.486213,
+          31.243432
+        ],
+        [
+          121.486309,
+          31.242986
+        ],
+        [
+          121.486064,
+          31.242929
+        ],
+        [
+          121.485929,
+          31.2415
+        ]
+      ],
+      "portalNames": [
+        "上海市人民英雄纪念塔",
+        "外滩公园石头",
+        "Statue next to the Bund",
+        "Shanghai skyline at night",
+        "外滩隧道入口"
+      ],
+      "stepIndices": [
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "missingPoints": 1
+    },
+    {
+      "id": "797847715fee4f5bab8eb98a54ad7d83.1c",
+      "index": 17,
+      "title": "Normandie Apartments/武康大楼",
+      "type": null,
+      "icon": "https://lh3.googleusercontent.com/B08HziEKXoTpiKX4NRh6hm-iQq9CbW6A91iGEoc8WSzKNj30JEWML4178zvQ-ZVsMoRjAO3QkzFulUTnJ2JUFw",
+      "points": [
+        [
+          121.432464,
+          31.205154
+        ],
+        [
+          121.432952,
+          31.206012
+        ],
+        [
+          121.434242,
+          31.207632
+        ],
+        [
+          121.434795,
+          31.208575
+        ],
+        [
+          121.434536,
+          31.208634
+        ],
+        [
+          121.435867,
+          31.209556
+        ]
+      ],
+      "portalNames": [
+        "沪剧会馆",
+        "工商银行石狮子",
+        "390 Wukang Rd",
+        "Cycling Life",
+        "Blue Door Mural",
+        "郑洞国旧居"
+      ],
+      "stepIndices": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "missingPoints": 0
+    },
+    {
+      "id": "4d5834484c1744c587efacb3330685ab.1c",
+      "index": 18,
+      "title": "Oriental Pearl Radio & TV Tower/东方明珠",
+      "type": null,
+      "icon": "https://lh3.googleusercontent.com/Xbid2f32qiHMX38BU2oOj306LR960a9u_of-He_-1H7JZ5eqEC8MQujO1NousD0E7KxehcPHJ_ebQytYYQs0",
+      "points": [
+        [
+          121.49533,
+          31.241832
+        ],
+        [
+          121.496745,
+          31.239459
+        ],
+        [
+          121.496674,
+          31.239229
+        ],
+        [
+          121.497711,
+          31.239322
+        ],
+        [
+          121.498219,
+          31.239357
+        ]
+      ],
+      "portalNames": [
+        "Pearl Tower at Night",
+        "Apple 浦东 ｜ Apple Pudong",
+        "镇兽铜狮",
+        "国金雕塑花",
+        "Face to Face"
+      ],
+      "stepIndices": [
+        1,
+        3,
+        4,
+        5,
+        6
+      ],
+      "missingPoints": 1
+    },
+    {
+      "id": "ce42d43c34e04616a1dd3cd742fcad4f.1c",
+      "index": 19,
+      "title": "People’s Park/人民公园",
+      "type": null,
+      "icon": "https://lh3.googleusercontent.com/s1XW5lI640uybWVZ2Dg0yWe5OnKN6tgHAqyp9Mh5MZGSK3r09AZFlvsAtiazdw84CkXohn33VCr9jAtMQP8m",
+      "points": [
+        [
+          121.467327,
+          31.234469
+        ],
+        [
+          121.467886,
+          31.234721
+        ],
+        [
+          121.468055,
+          31.233611
+        ],
+        [
+          121.468479,
+          31.233814
+        ],
+        [
+          121.468603,
+          31.234523
+        ],
+        [
+          121.468814,
+          31.234394
+        ]
+      ],
+      "portalNames": [
+        "人民公园五号门",
+        "玉兰花",
+        "People Square Silver Mushroom",
+        "Healthy Life Style 健康一辈子",
+        "迷你穿梭",
+        "旋转木马"
+      ],
+      "stepIndices": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "missingPoints": 0
+    },
+    {
+      "id": "54138749122948a0bc3aad8eb7d09ece.1c",
+      "index": 20,
+      "title": "Power Station of Art/当代艺术博物馆",
+      "type": null,
+      "icon": "https://lh3.googleusercontent.com/bwz2tifTk35YOfa4kljLFsvPn-X85bWqZDl7kbIaJonIhr_wKRSiI2v9z_yrHbTSIMv9OCCYKQHUDYmmq7H8",
+      "points": [
+        [
+          121.494828,
+          31.202913
+        ],
+        [
+          121.49402,
+          31.202694
+        ],
+        [
+          121.493351,
+          31.202973
+        ],
+        [
+          121.492435,
+          31.202756
+        ],
+        [
+          121.491628,
+          31.203184
+        ],
+        [
+          121.490294,
+          31.202697
+        ]
+      ],
+      "portalNames": [
+        "Legs And Legs And Legs",
+        "当代艺术博物馆钢丝翅膀",
+        "瓷器葫芦串",
+        "绿箭",
+        "节能房",
+        "活力城市"
+      ],
+      "stepIndices": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "missingPoints": 0
+    },
+    {
+      "id": "0665471d55f14bd0a7cbae521194439c.1c",
+      "index": 21,
+      "title": "Shanghai Conservatory of Music/上海音乐学院",
+      "type": null,
+      "icon": "https://lh3.googleusercontent.com/MrbVN0b7mVjCsIHOv-5C2FoYk4zTtzbzT6Um9DXYLPmjxY9kCuf6pN64PRH_-LzuDrVtigAyMWvAlWhJ3NVZ",
+      "points": [
+        [
+          121.450488,
+          31.214796
+        ],
+        [
+          121.449797,
+          31.214851
+        ],
+        [
+          121.449967,
+          31.21554
+        ],
+        [
+          121.450469,
+          31.214275
+        ],
+        [
+          121.450935,
+          31.213386
+        ],
+        [
+          121.450978,
+          31.215954
+        ]
+      ],
+      "portalNames": [
+        "音乐学院喷泉",
+        "蔡元培先生",
+        "The Sculpture of Dr. XiaoYouMei",
+        "How Lounge",
+        "Whisk",
+        "小红马"
+      ],
+      "stepIndices": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "missingPoints": 0
+    },
+    {
+      "id": "068c4d858f794e8bb5e016aa3b436841.1c",
+      "index": 22,
+      "title": "Shanghai International Convention Center/上海国际会议中心",
+      "type": null,
+      "icon": "https://lh3.googleusercontent.com/CgAGkhf5_-N-w0T2xYwlOPlhPBsY7WrlQTQ_SiWWp8p2UEVXSBuL6hFpat3yHD9bTBvuLe-Fg6QUsn5utSY",
+      "points": [
+        [
+          121.491225,
+          31.240355
+        ],
+        [
+          121.491274,
+          31.240661
+        ],
+        [
+          121.492382,
+          31.240791
+        ],
+        [
+          121.49319,
+          31.240665
+        ],
+        [
+          121.493309,
+          31.241378
+        ],
+        [
+          121.492331,
+          31.24213
+        ],
+        [
+          121.49245,
+          31.242387
+        ]
+      ],
+      "portalNames": [
+        "陆家嘴 LuJiaZui",
+        "三泉嬉珠",
+        "外滩观光隧道",
+        "Haibao (Mascot of Shanghao Expo 2010)",
+        "东方滨江大酒店",
+        "North Ball of International Conference Center",
+        "海鸥舫"
+      ],
+      "stepIndices": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "missingPoints": 0
+    },
+    {
+      "id": "9b8e0ba393c9404ebea0f2dee4d01065.1c",
+      "index": 23,
+      "title": "Shanghai Lujiazui City/陆家嘴金融城",
+      "type": null,
+      "icon": "https://lh3.googleusercontent.com/W2iCe3lHyeGRP_J-MEljLtCdJg0xGD7Ix25f2R8PVeZq25W0aRwd09q2gnb8dkTmx_ua_ej4-cu-fS-EbO-7Lg",
+      "points": [
+        [
+          121.504472,
+          31.243441
+        ],
+        [
+          121.500679,
+          31.244547
+        ],
+        [
+          121.497577,
+          31.24168
+        ],
+        [
+          121.49907,
+          31.240104
+        ],
+        [
+          121.500685,
+          31.241703
+        ],
+        [
+          121.501967,
+          31.243056
+        ],
+        [
+          121.503189,
+          31.241185
+        ],
+        [
+          121.504797,
+          31.237924
+        ],
+        [
+          121.50512,
+          31.237525
+        ]
+      ],
+      "portalNames": [
+        "浦江双辉大厦",
+        "招行怪石",
+        "Classical Fountain 1",
+        "中国银行",
+        "上海银行大厦喷泉",
+        "时代金融中心喷泉",
+        "华能联合大厦左狮子",
+        "China Insurance Building",
+        "Symbol of Standard Chartered Bank"
+      ],
+      "stepIndices": [
+        1,
+        2,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "missingPoints": 1
+    },
+    {
+      "id": "724cda7fe63045b1b85a4120a9422335.1c",
+      "index": 24,
+      "title": "Shanghai Museum/上海博物馆",
+      "type": null,
+      "icon": "https://lh3.googleusercontent.com/VTIjRyNdt20UJdG5ZIfczGWuNvUFmkAD2s4YdEsAxiEk-ce7R-mfbBPzUfgAvVsu08WqAQpmQ6IvFofwm7c",
+      "points": [
+        [
+          121.469995,
+          31.231087
+        ],
+        [
+          121.470841,
+          31.229688
+        ],
+        [
+          121.470982,
+          31.22988
+        ],
+        [
+          121.471215,
+          31.229943
+        ],
+        [
+          121.471508,
+          31.230134
+        ]
+      ],
+      "portalNames": [
+        "铜杯？",
+        "仿唐狮子",
+        "Statues outside Shanghai Museum",
+        "上海博物館",
+        "Long Mane Lion"
+      ],
+      "stepIndices": [
+        1,
+        3,
+        4,
+        5,
+        6
+      ],
+      "missingPoints": 1
+    },
+    {
+      "id": "9b98bb7c9ba840a38243511951c54b57.1c",
+      "index": 25,
+      "title": "Shanghai Oriental Art Center/东方艺术中心",
+      "type": null,
+      "icon": "https://lh3.googleusercontent.com/4m7udPNTc7932-rKxTltJgneMSF9bTQQ5RUSDXpNIH3-H5dZgA-pY0EO2i5ocsKsHtKFz0_Li3TC_6jfIsp2",
+      "points": [
+        [
+          121.536439,
+          31.223156
+        ],
+        [
+          121.535966,
+          31.22332
+        ],
+        [
+          121.537718,
+          31.224949
+        ],
+        [
+          121.537467,
+          31.224702
+        ],
+        [
+          121.536828,
+          31.2244
+        ],
+        [
+          121.536165,
+          31.224564
+        ]
+      ],
+      "portalNames": [
+        "巨型蛤蜊",
+        "Large Topiary",
+        "音符.树",
+        "林中水滴 no.3",
+        "琴.西",
+        "浦东剧院"
+      ],
+      "stepIndices": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "missingPoints": 0
+    },
+    {
+      "id": "85021fc801cc4f9799091e4313c52388.1c",
+      "index": 26,
+      "title": "St Ignatius Cathedral/徐家汇圣依纳爵主教座堂",
+      "type": null,
+      "icon": "https://lh3.googleusercontent.com/JYttBHCdi11_B103tyzF1Z4M7MWRbmABMSPV9eyxLlCUIfk3-f8WhsIIKPBAIg2QQ5YUOjyYU7My1TVsMHDSYw",
+      "points": [
+        [
+          121.431803,
+          31.192939
+        ],
+        [
+          121.430999,
+          31.193099
+        ],
+        [
+          121.431106,
+          31.193059
+        ],
+        [
+          121.432271,
+          31.193321
+        ],
+        [
+          121.433104,
+          31.193888
+        ],
+        [
+          121.432825,
+          31.194178
+        ]
+      ],
+      "portalNames": [
+        "Xujiahui Catholic Church",
+        "St. Ignatius Cathedral of Shanghai",
+        "St. Ignatius (Xujiahui) Cathedral",
+        "Bishop's House",
+        "徐家汇藏书楼",
+        "徐汇藏书馆"
+      ],
+      "stepIndices": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "missingPoints": 0
+    },
+    {
+      "id": "e99242d469724ff38ac7d4a1d7b3d94d.1c",
+      "index": 27,
+      "title": "Sweet Love Road/甜爱路",
+      "type": null,
+      "icon": "https://lh3.googleusercontent.com/3GVyRjaUbsO7Fwh4Hvf3A8m0XZM8OBEJZ_xP4m3_yjim8CHRAABujU0Ab5gdPq_2ZNf3GxwOqUfUHSJp519B",
+      "points": [
+        [
+          121.479379,
+          31.269226
+        ],
+        [
+          121.479185,
+          31.26906
+        ],
+        [
+          121.479266,
+          31.268735
+        ],
+        [
+          121.47919,
+          31.268244
+        ],
+        [
+          121.479102,
+          31.267718
+        ],
+        [
+          121.478995,
+          31.267147
+        ],
+        [
+          121.478779,
+          31.266783
+        ]
+      ],
+      "portalNames": [
+        "甜爱路致橡树",
+        "甜爱路诗画-偶然",
+        "甜爱路偶然",
+        "甜爱路一剪梅",
+        "甜爱路情歌",
+        "一部诗集",
+        "甜爱路"
+      ],
+      "stepIndices": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "missingPoints": 0
+    },
+    {
+      "id": "018bd09fe48147ec9827fe26df2a5d6a.1c",
+      "index": 28,
+      "title": "Super Brand Mall/正大广场",
+      "type": null,
+      "icon": "https://lh3.googleusercontent.com/EgPtfGS4JNJVfjN12NcJZ8XpJViEf1Qz2W_6vsPX20YX0dM6ffktSfA6jpPaUrlll2fo-UztNvvV9-hl-Yw",
+      "points": [
+        [
+          121.495459,
+          31.239679
+        ],
+        [
+          121.493424,
+          31.238173
+        ],
+        [
+          121.493823,
+          31.238173
+        ],
+        [
+          121.49324,
+          31.237403
+        ],
+        [
+          121.492525,
+          31.236777
+        ],
+        [
+          121.491838,
+          31.238379
+        ]
+      ],
+      "portalNames": [
+        "佛龛",
+        "左金象",
+        "泰国大象",
+        "休憩亭",
+        "船锚",
+        "滨江大道邓小平题字"
+      ],
+      "stepIndices": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "missingPoints": 0
+    },
+    {
+      "id": "88c96f780a104238b54f4091ff4410c1.1c",
+      "index": 29,
+      "title": "The Bund/外滩万国建筑群",
+      "type": null,
+      "icon": "https://lh3.googleusercontent.com/3XhOLXD2Y8zW_8Z_UfENuNg28wYY-j2_-a4pWBNnE0XHXtbknPxaa1pJc2jBz3Xl8dsNSzJcli93gKhTrSs",
+      "points": [
+        [
+          121.484618,
+          31.2411
+        ],
+        [
+          121.485362,
+          31.241468
+        ],
+        [
+          121.485431,
+          31.241862
+        ],
+        [
+          121.485363,
+          31.243651
+        ],
+        [
+          121.485329,
+          31.244013
+        ],
+        [
+          121.485475,
+          31.244845
+        ]
+      ],
+      "portalNames": [
+        "The Bund Sculpture ~Peace Hotel",
+        "中国银行门口的石狮子",
+        "雕塑头",
+        "Stefano Ricci 盔甲",
+        "英国领事馆标徽",
+        "Waibaidu Bridge"
+      ],
+      "stepIndices": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "missingPoints": 0
+    },
+    {
+      "id": "87dedaceac624b1f91b7cab8f4ae007c.1c",
+      "index": 30,
+      "title": "The Height of Shanghai/上海三神器",
+      "type": null,
+      "icon": "https://lh3.googleusercontent.com/TM7O6-iVVSb1FWPGbhvZODBPYWDC6X1e6XCww0tQ1eo-3kEbDoPvqffT2Tb_WaJFiR8zcNjxDndieWkrSqPrxg",
+      "points": [
+        [
+          121.498876,
+          31.2386
+        ],
+        [
+          121.501848,
+          31.237665
+        ],
+        [
+          121.502246,
+          31.237655
+        ],
+        [
+          121.501343,
+          31.2366
+        ],
+        [
+          121.501896,
+          31.237028
+        ],
+        [
+          121.500999,
+          31.237199
+        ]
+      ],
+      "portalNames": [
+        "Shanghai, Pudong, la tour JinM",
+        "Le Sommet",
+        "世纪大道",
+        "金茂大厦",
+        "Fountain of Jinmao Tower",
+        "Jin Mao Building"
+      ],
+      "stepIndices": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "missingPoints": 0
+    },
+    {
+      "id": "05a00a911ac54ff1b7d02023e002aa95.1c",
+      "index": 31,
+      "title": "The May 30th Movement/五卅运动纪念",
+      "type": null,
+      "icon": "https://lh3.googleusercontent.com/7ACnE0Zvt4VgQ5c39LiPVQuMNazoYkcxSwJKHAobnQD622LzEWUOUEq70EGuyHEhpRfq_WB4dHLkR0EK5yp2MA",
+      "points": [
+        [
+          121.471389,
+          31.23697
+        ],
+        [
+          121.470341,
+          31.236677
+        ],
+        [
+          121.471002,
+          31.236757
+        ],
+        [
+          121.472181,
+          31.236711
+        ],
+        [
+          121.475798,
+          31.234296
+        ],
+        [
+          121.472916,
+          31.237033
+        ]
+      ],
+      "portalNames": [
+        "五卅惨案纪念",
+        "三口之家",
+        "Stars on the Sea",
+        "Crowne Plaza",
+        "La Panda M&M Inside M&m World",
+        "宝大祥青少年购物中心"
+      ],
+      "stepIndices": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "missingPoints": 0
+    },
+    {
+      "id": "f5b08bb53c864f54876dc7b66eaa2fee.1c",
+      "index": 32,
+      "title": "The Shanghai Ferry/上海轮渡",
+      "type": null,
+      "icon": "https://lh3.googleusercontent.com/dUJrnpGezTGA1OxnlE-rMJg8fcnWUM6ylyyaa3tthoMiFBQssz5eg9Zw-QPRCd4-6VL6JWeB9oeqiA3APzL_",
+      "points": [
+        [
+          121.498078,
+          31.24513
+        ],
+        [
+          121.498034,
+          31.245389
+        ],
+        [
+          121.501003,
+          31.245929
+        ],
+        [
+          121.501337,
+          31.245856
+        ],
+        [
+          121.50195,
+          31.244678
+        ],
+        [
+          121.501664,
+          31.24415
+        ]
+      ],
+      "portalNames": [
+        "世纪和平大钟",
+        "建钟铭文",
+        "滨江石雕",
+        "Shanghai Ferry",
+        "水满则溢",
+        "6.5吨海锚"
+      ],
+      "stepIndices": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "missingPoints": 0
+    },
+    {
+      "id": "58ef442a2e7c4b19a42e4754df26fdc0.1c",
+      "index": 33,
+      "title": "Xinhua Road/新华路",
+      "type": null,
+      "icon": "https://lh3.googleusercontent.com/TfZVis4v0zRdu5ofDS8aKn0aRQzUJmSrmCOvxYyhp3ZYJ6lcyp9bhOosB83wZjlI8h272qdCM8BIDiqUGdgzCw",
+      "points": [
+        [
+          121.42511,
+          31.204133
+        ],
+        [
+          121.42369,
+          31.204461
+        ],
+        [
+          121.422502,
+          31.204696
+        ],
+        [
+          121.423339,
+          31.204559
+        ],
+        [
+          121.421995,
+          31.20507
+        ],
+        [
+          121.421721,
+          31.204874
+        ],
+        [
+          121.419885,
+          31.205776
+        ],
+        [
+          121.420943,
+          31.205231
+        ]
+      ],
+      "portalNames": [
+        "上海影城",
+        "李佳白故居",
+        "竖琴",
+        "壁画",
+        "The Lovers",
+        "友谊",
+        "石狮",
+        "假石"
+      ],
+      "stepIndices": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "missingPoints": 0
+    },
+    {
+      "id": "40a967a466164c13830167d260644f8d.1c",
+      "index": 34,
+      "title": "Xintiandi/新天地",
+      "type": null,
+      "icon": "https://lh3.googleusercontent.com/ad5sde9X_tZMAiVK7AEqevqVZYTz-Js6EeWJNP0WM8k_YcGT25hcO3VWi5EraleL2MQObZEHLBBjNzwpFrE",
+      "points": [
+        [
+          121.470465,
+          31.221701
+        ],
+        [
+          121.470725,
+          31.221154
+        ],
+        [
+          121.468953,
+          31.221584
+        ],
+        [
+          121.470277,
+          31.222499
+        ],
+        [
+          121.469879,
+          31.223439
+        ],
+        [
+          121.470568,
+          31.222591
+        ]
+      ],
+      "portalNames": [
+        "新天地",
+        "新天地噴水池",
+        "Dragon Mural",
+        "\"Three Gods\" in Xintiandi (福祿壽)",
+        "新天地某处的雕塑",
+        "永慶坊"
+      ],
+      "stepIndices": [
+        1,
+        2,
+        3,
+        4,
+        6,
+        7
+      ],
+      "missingPoints": 1
+    },
+    {
+      "id": "865791e88d8e4cdeb2008dc903abea3e.1c",
+      "index": 35,
+      "title": "Xujiahui Park/徐家汇公园",
+      "type": null,
+      "icon": "https://lh3.googleusercontent.com/8K9Dq2Jsigi053IY3vkI6JNjHOG4SxXpLpAX10M3L4v1Nmr5N8MK21PjdtMbG6_4KsHVd__zDqf1H2fxgOQ",
+      "points": [
+        [
+          121.436901,
+          31.197592
+        ],
+        [
+          121.43686,
+          31.198481
+        ],
+        [
+          121.437094,
+          31.199754
+        ],
+        [
+          121.437177,
+          31.199846
+        ],
+        [
+          121.437499,
+          31.2
+        ],
+        [
+          121.43855,
+          31.2014
+        ]
+      ],
+      "portalNames": [
+        "Funnel Monument XJH Park",
+        "汇金湖",
+        "Former Site of Pathe Company",
+        "Restaurant Martin小红楼",
+        "中唱 EMI 小红楼 夜景",
+        "徐家汇公园"
+      ],
+      "stepIndices": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "missingPoints": 1
+    },
+    {
+      "id": "411d58a1c9ca4ca9a412dc861c2b83e6.1c",
+      "index": 36,
+      "title": "Red Town/红坊",
+      "type": null,
+      "icon": "https://lh3.googleusercontent.com/y-KwpIsGDrrKSBp-2ACKmjCDc_pXIcG7YJcL4owbusbRyMw7d2aOwqvdP8CNEVfpwCGrI6iB6hd8IVKI2qBjGw",
+      "points": [
+        [
+          121.419852,
+          31.19961
+        ]
+      ],
+      "portalNames": [
+        "红坊 ShangHai Sculpture Space"
+      ],
+      "stepIndices": [
+        1
+      ],
+      "missingPoints": 5
+    }
+  ]
+}

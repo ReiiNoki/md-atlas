@@ -34,8 +34,18 @@ export function ExplorerLayout({ view, filters, years, countries, resultCount, p
     if (entries.length === 1) trigger.current?.focus();
   };
   const resetFromBar = () => { onResetFilters(); trigger.current?.focus(); };
+  const followMissionMap = (event) => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest?.("a[data-mission-map-entry]");
+    if (!link || link.target || link.origin !== window.location.origin) return;
+    event.preventDefault();
+    const state = { mdAtlasView: "map" };
+    window.history.pushState(state, "", link.href);
+    // pushState does not notify the existing route and map listeners.
+    window.dispatchEvent(new PopStateEvent("popstate", { state }));
+  };
   return (
-    <div className={`intel-shell intel-shell--${view}`}>
+    <div className={`intel-shell intel-shell--${view}`} onClick={followMissionMap}>
       <TopBar activeView={view} onViewChange={onChangeView} filters={filters}
         onFilterChange={onUpdateFilter} filtersOpen={open}
         onToggleFilters={() => setConsoleState({ version: navigationVersion, open: !open })}

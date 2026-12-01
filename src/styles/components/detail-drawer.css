@@ -14,9 +14,12 @@
   .detail-panel__heading > button { position: absolute; top: 2px; right: 17px; }
   .detail-panel__body { min-width: 0; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 20px 24px 24px; scrollbar-width: thin; }
   .detail-panel__body > .detail-art { margin: 0 0 20px; }
-  .detail-panel__body > .event-facts { grid-template-columns: minmax(0, 1fr); }
-  .detail-panel__body .event-facts > div:nth-child(odd) { margin-right: 0; }
-  .detail-panel__body .event-facts dd { white-space: normal; overflow-wrap: anywhere; }
+  .detail-panel__body > .event-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; border-top: 0; }
+  .detail-panel__body > .event-facts > div { display: grid; align-content: start; align-items: start; justify-content: stretch; gap: 4px; min-height: 58px; margin: 0; padding: 8px 10px; border: 1px solid var(--color-divider); border-radius: var(--radius-sm); background: var(--color-surface); }
+  .detail-panel__body > .event-facts > div:nth-child(odd) { margin-right: 0; }
+  .detail-panel__body .event-facts dd { text-align: start; white-space: normal; overflow-wrap: anywhere; }
+  .event-facts__coordinates > span { white-space: nowrap; }
+  .detail-panel__body .event-facts dd.activity-badges { justify-content: flex-start; }
   .detail-panel__heading h2 { margin: 4px 0 0; color: var(--color-text); font-size: 24px; line-height: 1.1; }
   .detail-panel__heading p { margin: 4px 0 0; overflow-wrap: anywhere; color: var(--color-text-secondary); font-size: 14px; }
 

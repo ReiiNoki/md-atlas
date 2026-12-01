@@ -1,0 +1,39 @@
+@layer views {
+  .mission-route-preview { position: absolute; top: 20px; left: 20px; z-index: 700; display: grid; grid-template-rows: auto minmax(0, 1fr); width: max-content; max-width: calc(100% - 120px); max-height: calc(100% - 55px); }
+  .intel-workspace--map:has(> .mission-map > .mission-route-preview) .map-control-dock { right: 20px; }
+  .mission-map-entry { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 0 12px; min-height: 44px; text-decoration: none; }
+  .mission-route-preview > .selection-strip { position: static; max-width: 100%; }
+  .mission-route-preview > .selection-strip button { min-height: 28px; padding: 0; border: 0; color: inherit; background: transparent; }
+  .mission-route-preview > .selection-strip button:hover { color: var(--color-cyan); }
+  .mission-route-preview__toggle { display: flex; min-width: 0; align-items: center; gap: inherit; text-align: start; white-space: nowrap; }
+  .mission-route-preview__toggle > svg, .mission-route-preview__toggle > time { flex: none; }
+  .mission-route-preview__close { display: grid; flex: 0 0 24px; place-items: center; }
+  .mission-route-preview__body { min-width: 0; contain: inline-size; overflow: auto; overscroll-behavior: contain; padding: 12px 14px; border: 1px solid var(--color-divider); color: var(--color-text-secondary); background: rgb(6 25 35 / 96%); box-shadow: var(--shadow-panel); font-size: 12px; }
+  .mission-route-preview__subtitle { display: block; color: var(--color-amber); font-size: 14px; }
+  .mission-route-preview [hidden] { display: none; }
+  .mission-route-icon:hover, .mission-route-icon:focus-visible { z-index: 4; }
+  .mission-route-preview p { margin: 8px 0; line-height: 1.5; }
+  .mission-route-preview__actions { display: flex; gap: 6px; margin-bottom: 8px; }
+  .mission-route-preview button, .mission-route-preview select { min-height: 38px; padding: 6px 8px; border: 1px solid var(--color-divider); color: var(--color-cyan); background: var(--color-surface-raised); cursor: pointer; }
+  .mission-route-preview button:focus-visible, .mission-route-preview select:focus-visible, .mission-route-icon:focus-visible { outline: 2px solid var(--color-amber); outline-offset: 3px; }
+  .mission-route-preview label, .mission-route-preview__selection { display: grid; gap: 6px; margin-bottom: 8px; }
+  .mission-route-preview select { width: 100%; min-width: 0; }
+  .mission-route-preview small { display: block; margin: 8px 0; color: var(--color-text-muted); }
+  .mission-route-preview a { color: var(--color-cyan); font-size: 11px; }
+  .mission-route-preview__selection b { color: var(--color-amber); overflow-wrap: anywhere; }
+  .mission-route-icon { display: grid; width: 44px; height: 44px; padding: 1px; place-items: center; border: 2px solid var(--color-cyan); border-radius: 50%; color: var(--color-text); background: #061923; box-shadow: 0 2px 8px #0009; cursor: pointer; }
+  .mission-route-icon[hidden] { display: none; }
+  .mission-route-icon img { width: 38px; height: 38px; border-radius: 50%; object-fit: contain; }
+  .mission-route-icon.is-selected { z-index: 3; border-color: var(--color-amber); box-shadow: 0 0 12px #ffd60088; }
+  .mission-map:has(.mission-route-preview) ~ .selection-strip,
+  .mission-map:has(.mission-route-preview) ~ .event-feed,
+  .mission-map:has(.mission-route-preview) ~ .map-activity-button,
+  .mission-map:has(.mission-route-preview) ~ .detail-panel { display: none; }
+  @media (max-width: 760px) {
+    .intel-workspace--map:has(> .mission-map > .mission-route-preview) .map-control-dock { right: 10px; }
+    .mission-route-preview { top: 16px; left: 16px; width: calc(100% - 88px); max-width: none; max-height: 46%; }
+    .mission-route-preview__body { padding: 8px 10px; font-size: 11px; }
+    .mission-route-preview p { margin: 5px 0; }
+    .mission-route-preview button, .mission-route-preview select { min-height: 40px; }
+  }
+}

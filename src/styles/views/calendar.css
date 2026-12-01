@@ -62,12 +62,28 @@
     padding-top: 16px;
   }
   .calendar-panel, .calendar-activity-panel {
+    position: relative;
     min-width: 0;
     min-height: 0;
     overflow: hidden;
     border: 1px solid var(--color-divider);
     border-radius: var(--radius-md);
     background: var(--color-surface);
+  }
+  /* Non-interactive corner brackets keep the frame crisp without covering controls. */
+  .calendar-panel::after, .calendar-activity-panel::after {
+    position: absolute; inset: 0; z-index: 2; content: ""; pointer-events: none;
+    background:
+      linear-gradient(var(--color-cyan), var(--color-cyan)) left top / 11px 1px,
+      linear-gradient(var(--color-cyan), var(--color-cyan)) left top / 1px 11px,
+      linear-gradient(var(--color-cyan), var(--color-cyan)) right top / 11px 1px,
+      linear-gradient(var(--color-cyan), var(--color-cyan)) right top / 1px 11px,
+      linear-gradient(var(--color-cyan), var(--color-cyan)) left bottom / 11px 1px,
+      linear-gradient(var(--color-cyan), var(--color-cyan)) left bottom / 1px 11px,
+      linear-gradient(var(--color-cyan), var(--color-cyan)) right bottom / 11px 1px,
+      linear-gradient(var(--color-cyan), var(--color-cyan)) right bottom / 1px 11px;
+    background-repeat: no-repeat;
+    opacity: .8;
   }
   .calendar-panel { display: flex; flex-direction: column; overflow: hidden; overscroll-behavior: contain; }
   .calendar-panel__heading {
@@ -78,7 +94,7 @@
     gap: 16px;
     padding: 16px 20px;
     border-bottom: 1px solid var(--color-divider);
-    background: var(--color-surface-raised);
+    background: linear-gradient(110deg, rgb(66 214 223 / 6%), transparent), var(--color-surface-raised);
   }
   .calendar-panel__heading > div { min-width: 0; }
   .calendar-panel__heading > div > span { color: var(--color-text-muted); font-family: var(--font-mono); font-size: 13px; }
@@ -111,7 +127,7 @@
     gap: 4px;
     padding: 10px;
     border: 0;
-    border-radius: var(--radius-sm);
+    border-radius: 0;
     color: var(--color-text-muted);
     background: transparent;
     font-size: 13px;
@@ -128,7 +144,7 @@
   .calendar-day.has-events.has-mixed-activities::after { background: linear-gradient(90deg, var(--color-cyan) 0 50%, var(--color-amber) 50% 100%); }
   .calendar-day:not(.is-empty):hover { background-color: var(--color-surface-hover); }
   .calendar-day.is-selected { color: var(--color-text); background-color: var(--color-surface-hover); }
-  .calendar-day.is-today { box-shadow: inset 0 0 0 2px var(--color-cyan); }
+  .calendar-day.is-today { box-shadow: inset 0 0 0 1px var(--color-cyan), 0 0 12px rgb(66 214 223 / 24%); }
   .calendar-day.is-next-md { box-shadow: inset 0 0 0 2px var(--color-amber); }
   .calendar-day b { color: inherit; font-family: var(--font-mono); font-size: 12px; font-weight: 500; }
   .calendar-day__markers { display: flex; max-width: calc(100% - 6px); min-width: 0; align-self: center; flex-direction: column; align-items: center; gap: 2px; color: var(--color-cyan-soft); font-size: 11px; line-height: 1.15; text-align: center; }
@@ -138,7 +154,7 @@
 
   .calendar-activity-panel { display: grid; grid-template-rows: auto minmax(0, 1fr); }
   .calendar-activity-panel.has-detail { grid-template-rows: minmax(0, 1fr); }
-  .calendar-activity-panel > header { min-height: 110px; padding: 20px; border-bottom: 1px solid var(--color-divider); background: var(--color-surface-raised); }
+  .calendar-activity-panel > header { min-height: 110px; padding: 20px; border-bottom: 1px solid var(--color-divider); background: linear-gradient(110deg, rgb(66 214 223 / 3%), transparent), var(--color-surface-raised); }
   .calendar-activity-panel > header span, .calendar-activity-panel > header small { color: var(--color-text-muted); font-size: 12px; }
   .calendar-activity-panel > header h2 { margin: 5px 0; color: var(--color-text); font-size: 20px; line-height: 1.15; }
   .calendar-activity-list { display: flex; min-height: 0; padding: 8px; overflow: hidden auto; flex-direction: column; scrollbar-width: thin; scrollbar-color: var(--color-divider) transparent; }

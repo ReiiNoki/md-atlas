@@ -31,8 +31,9 @@ export function explorerReducer(state, action) {
       const clear = leavesArchiveOnlyState(state, action.view, action.officialEvents);
       return { ...state, view: action.view,
         filters: clear ? { ...state.filters, missionDayType: "all" } : state.filters,
-        // A primary-page action leaves the resource route, even for MD items.
-        event: null,
+        // A primary-page action leaves ordinary resource routes. Explicit
+        // mission-map mode restores its activity when returning to the map.
+        event: action.view === "map" ? action.missionMapEvent ?? null : null,
         defaultScope: clear ? "filtered" : state.defaultScope, writeMode: "push", revision };
     }
     case "restore": {

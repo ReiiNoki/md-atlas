@@ -1,4 +1,5 @@
 import { BASE_PATH } from "../../site.config.js";
+import { missionMapEvent } from "../domain/missionMaps.js";
 import { INITIAL_FILTERS } from "../domain/archive.js";
 import { ACTIVITY_TYPES, OFFICIAL_MISSION_TYPES } from "../domain/activityTypes.js";
 import { EVENT_TAG_IDS } from "../domain/eventTags.js";
@@ -31,9 +32,12 @@ function parsePathname(pathname) {
 }
 
 /** Pathname owns navigation/selection; query parameters own filters only. */
-export function parseUrlState({ pathname = BASE_PATH, search = "" } = {}) {
+export function parseUrlState({ pathname = BASE_PATH, search = "", hash = "" } = {}) {
   const params = new URLSearchParams(search);
-  const route = parsePathname(pathname);
+  const missionEvent = missionMapEvent(hash);
+  const parsedRoute = parsePathname(pathname);
+  const route = missionEvent && (parsedRoute.view === "map" || parsedRoute.event === missionEvent)
+    ? { view: "map", event: missionEvent } : parsedRoute;
   const yearParam = params.get("year");
   const regionParam = params.get("region");
   const countryParam = params.get("country");

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useTransition } from "react";
+import { missionMapEvent } from "../domain/missionMaps.js";
 import {
   explorerReducer,
   initialExplorerState,
@@ -22,14 +23,18 @@ export function useExplorerState() {
       // Read history immediately, before scheduling a transition. Revision is
       // advanced immediately too, so an older URL effect cannot write it back.
       const action = { type: "restore",
-        location: { pathname: window.location.pathname, search: window.location.search },
+        location: { pathname: window.location.pathname, search: window.location.search, hash: window.location.hash },
         historyState: event.state, revision: ++revisionRef.current };
       startTransition(() => {
         dispatch(action);
       });
     };
     window.addEventListener("popstate", restore);
-    return () => window.removeEventListener("popstate", restore);
+    window.addEventListener("hashchange", restore);
+    return () => {
+      window.removeEventListener("popstate", restore);
+      window.removeEventListener("hashchange", restore);
+    };
   }, []);
 
   const updateFilter = (key, value) => startTransition(() => send({ type: "filter", key, value }));
@@ -37,7 +42,7 @@ export function useExplorerState() {
   const selectEvent = (id, view) => send({ type: "select", id, view });
   const changeView = (view, officialEvents) => {
     const clearedArchiveState = leavesArchiveOnlyState(state, view, officialEvents);
-    send({ type: "view", view, officialEvents });
+    send({ type: "view", view, officialEvents, missionMapEvent: missionMapEvent(window.location.hash) });
     return clearedArchiveState;
   };
   return { state, isPending, updateFilter, resetFilters, selectEvent, changeView, send, currentRevision };

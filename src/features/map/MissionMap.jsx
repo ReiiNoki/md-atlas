@@ -5,6 +5,9 @@ import { LocateFixed, Minus, Plus } from "lucide-react";
 import { applyMapLanguage, createIntelMapStyle } from "./intelMapStyle";
 import { useLanguage } from "../../i18n.jsx";
 import { eventMapLocation, eventMapTitle } from "../../utils/eventMapLabel";
+import { MissionRoutePreview } from "./MissionRoutePreview.jsx";
+import { missionMapEvent } from "../../domain/missionMaps.js";
+import { eventDisplayPosition } from "./eventDisplayPosition.js";
 
 // MapLibre 6 ships its worker separately; let Vite bundle its imports and
 // resolve the URL for both root and subdirectory deployments.
@@ -17,7 +20,7 @@ function toGeoJson(events, selectedId) {
       .filter((event) => typeof event.lat === "number" && typeof event.lng === "number")
       .map((event) => ({
         type: "Feature",
-        geometry: { type: "Point", coordinates: [event.lng, event.lat] },
+        geometry: { type: "Point", coordinates: eventDisplayPosition(event).coordinates },
         properties: {
           id: event.id,
           title: event.title,
@@ -27,6 +30,7 @@ function toGeoJson(events, selectedId) {
           address: event.address ?? "",
           date: event.date ?? "—",
           selected: event.id === selectedId,
+          positionKind: eventDisplayPosition(event).kind,
         },
       })),
   };
@@ -90,6 +94,22 @@ export function MissionMap({ events, selectedEvent, onSelect }) {
   const selectedRef = useRef(selectedEvent);
   const onSelectRef = useRef(onSelect);
   const [mapState, setMapState] = useState("loading");
+  const [readyMap, setReadyMap] = useState(null);
+  const readMissionMode = () => missionMapEvent(window.location.hash) ??
+    (new URLSearchParams(window.location.hash.slice(1)).get("missionPreview") === "shanghai" ? "md-2026-shanghai-eac8" : null);
+  const [previewEventId, setPreviewEventId] = useState(readMissionMode);
+  useEffect(() => {
+    const sync = () => setPreviewEventId(readMissionMode());
+    window.addEventListener("hashchange", sync);
+    window.addEventListener("popstate", sync);
+    return () => { window.removeEventListener("hashchange", sync); window.removeEventListener("popstate", sync); };
+  }, []);
+  const closeMissionMap = () => {
+    const hash = new URLSearchParams(window.location.hash.slice(1));
+    hash.delete("missionMap"); hash.delete("missionPreview");
+    window.history.replaceState(window.history.state, "", `${window.location.pathname}${window.location.search}${hash.size ? `#${hash}` : ""}`);
+    setPreviewEventId(null);
+  };
 
   useEffect(() => {
     eventsRef.current = events;
@@ -178,6 +198,7 @@ export function MissionMap({ events, selectedEvent, onSelect }) {
     map.on("load", () => {
       window.clearTimeout(loadTimeout);
       setMapState("ready");
+      setReadyMap(map);
       applyMapLanguage(map, languageRef.current);
       addEventLayers(map, eventsRef.current, selectedRef.current?.id);
       ["mission-points", "mission-selected"].forEach((layer) => {
@@ -189,7 +210,7 @@ export function MissionMap({ events, selectedEvent, onSelect }) {
       const selected = selectedRef.current;
       if (typeof selected?.lat === "number" && typeof selected?.lng === "number") {
         map.flyTo({
-          center: [selected.lng, selected.lat],
+          center: eventDisplayPosition(selected).coordinates,
           zoom: Math.max(map.getZoom(), 4),
           duration: 800,
         });
@@ -224,7 +245,7 @@ export function MissionMap({ events, selectedEvent, onSelect }) {
     }
 
     map.flyTo({
-      center: [selectedEvent.lng, selectedEvent.lat],
+      center: eventDisplayPosition(selectedEvent).coordinates,
       zoom: Math.max(map.getZoom(), 4),
       duration: 800,
     });
@@ -243,6 +264,7 @@ export function MissionMap({ events, selectedEvent, onSelect }) {
 
   return (
     <div className="mission-map">
+      {previewEventId && readyMap && selectedEvent?.id === previewEventId ? <MissionRoutePreview key={previewEventId} map={readyMap} event={selectedEvent} onClose={closeMissionMap} /> : null}
       <div className="mission-map__canvas" ref={containerRef} />
       {mapState !== "ready" ? (
         <div className={`map-state map-state--${mapState}`} role={mapState === "loading" ? "status" : "alert"}>
