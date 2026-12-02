@@ -79,16 +79,8 @@ export function resolveExplorerEvent(state, selectedId, source, filtered, archiv
 
 export function writeExplorerUrl(state, browser) {
   const { pathname, search } = serializeUrlState(state);
-  const previousHash = browser.location.hash ?? "";
-  const legacy = new URLSearchParams(previousHash.slice(1));
-  let hash = previousHash;
-  if (legacy.has("missionMap") || legacy.get("missionPreview") === "shanghai") {
-    legacy.delete("missionMap");
-    legacy.delete("missionPreview");
-    hash = legacy.size ? `#${legacy}` : "";
-  }
-  if (pathname === browser.location.pathname && search === browser.location.search && hash === previousHash) return false;
-  const url = `${pathname}${search}${hash}`;
+  if (pathname === browser.location.pathname && search === browser.location.search) return false;
+  const url = `${pathname}${search}${browser.location.hash ?? ""}`;
   // Retain the originating screen for in-session Back/Forward to selections.
   // A refresh intentionally resolves the resource route to the archive screen.
   const historyState = { mdAtlasView: state.view };

@@ -1,5 +1,5 @@
 import { BASE_PATH } from "../../site.config.js";
-import { hasMissionMap, missionMapEvent, missionMapLink } from "../domain/missionMaps.js";
+import { hasMissionMap, missionMapLink } from "../domain/missionMaps.js";
 import { INITIAL_FILTERS } from "../domain/archive.js";
 import { ACTIVITY_TYPES, OFFICIAL_MISSION_TYPES } from "../domain/activityTypes.js";
 import { EVENT_TAG_IDS } from "../domain/eventTags.js";
@@ -33,13 +33,9 @@ function parsePathname(pathname) {
 }
 
 /** Pathname owns navigation/selection; query parameters own filters only. */
-export function parseUrlState({ pathname = BASE_PATH, search = "", hash = "" } = {}) {
+export function parseUrlState({ pathname = BASE_PATH, search = "" } = {}) {
   const params = new URLSearchParams(search);
-  const legacy = new URLSearchParams(hash.slice(1));
-  const missionEvent = missionMapEvent(hash) ?? (legacy.get("missionPreview") === "shanghai" ? "md-2026-shanghai-eac8" : null);
-  const parsedRoute = parsePathname(pathname);
-  const route = !parsedRoute.missionMapId && missionEvent && (pathname === BASE_PATH || pathname === BASE_PATH.slice(0, -1) || parsedRoute.event === missionEvent)
-    ? { view: "map", event: missionEvent, missionMapId: missionEvent } : parsedRoute;
+  const route = parsePathname(pathname);
   const yearParam = params.get("year");
   const regionParam = params.get("region");
   const countryParam = params.get("country");

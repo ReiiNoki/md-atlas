@@ -1,11 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { MISSION_MAPS, missionMapEvent, missionMapLink } from "../src/domain/missionMaps.js";
+import { MISSION_MAPS, missionMapLink } from "../src/domain/missionMaps.js";
 import { parseUrlState, serializeUrlState } from "../src/utils/urlState.js";
 import { portalFeatures, routeFeatures } from "../src/features/map/missionRoutePreview.js";
 import { validMapPoint } from "../src/domain/geography/mapCenter.js";
-import { explorerReducer, initialExplorerState, writeExplorerUrl } from "../src/app/explorerState.js";
+import { explorerReducer, initialExplorerState } from "../src/app/explorerState.js";
 import { prepareMissionMap } from "../src/domain/missionMapResource.js";
 
 test("generic map resource handles non-Shanghai events, missing badges and gaps", () => {
@@ -30,24 +30,9 @@ test("registered mission-map links select their own activity without adding sear
     assert.equal(link.pathname, `/map/${encodeURIComponent(id)}`);
     assert.deepEqual(parseUrlState(serializeUrlState(state)), state);
   }
-  assert.equal(missionMapEvent("#missionMap=__proto__"), null);
-  assert.equal(missionMapEvent("#missionMap=another-city"), null);
-  assert.equal(parseUrlState({ pathname: "/map/another-city" }).event, null);
-});
-
-test("legacy mission-map addresses replace in place and retain filters", () => {
-  const id = "md-2026-shanghai-eac8";
-  for (const [pathname, hash] of [["/", `#missionMap=${id}`], [`/md/${id}`, `#missionMap=${id}`], ["/", "#missionPreview=shanghai"]]) {
-    const location = { pathname, search: "?country=CN", hash };
-    const state = initialExplorerState(location);
-    const writes = [];
-    const browser = { location, history: { replaceState: (_, __, url) => writes.push(url) } };
-    assert.equal(state.missionMapId, id);
-    assert.equal(writeExplorerUrl(state, browser), true);
-    assert.deepEqual(writes, [`/map/${id}?country=CN`]);
+  for (const pathname of ["/map/another-city", "/map/__proto__", "/map/%FF"]) {
+    assert.equal(parseUrlState({ pathname }).event, null);
   }
-  assert.equal(parseUrlState({ pathname: "/archive", hash: `#missionMap=${id}` }).view, "archive");
-  assert.equal(parseUrlState({ pathname: "/md/another-event", hash: `#missionMap=${id}` }).event, "another-event");
 });
 
 test("returning from the archive restores explicit mission mode without filtering archive results", () => {

@@ -22,18 +22,14 @@ export function useExplorerState() {
       // Read history immediately, before scheduling a transition. Revision is
       // advanced immediately too, so an older URL effect cannot write it back.
       const action = { type: "restore",
-        location: { pathname: window.location.pathname, search: window.location.search, hash: window.location.hash },
+        location: { pathname: window.location.pathname, search: window.location.search },
         historyState: event.state, revision: ++revisionRef.current };
       startTransition(() => {
         dispatch(action);
       });
     };
     window.addEventListener("popstate", restore);
-    window.addEventListener("hashchange", restore);
-    return () => {
-      window.removeEventListener("popstate", restore);
-      window.removeEventListener("hashchange", restore);
-    };
+    return () => window.removeEventListener("popstate", restore);
   }, []);
 
   const updateFilter = (key, value) => startTransition(() => send({ type: "filter", key, value }));
