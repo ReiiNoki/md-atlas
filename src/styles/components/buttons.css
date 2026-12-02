@@ -15,6 +15,4 @@
   .intel-tool-button { position: relative; }
   .intel-tool-button span { position: absolute; top: -6px; right: -6px; display: grid; min-width: 18px; height: 18px; place-items: center; padding: 0 5px; border-radius: 999px; color: var(--color-page); background: var(--color-cyan); font-family: var(--font-mono); font-size: 11px; font-weight: 600; }
   .icon-button--quiet { border: 0; }
-  .load-more { width: 100%; min-height: 48px; border: 0; border-top: 1px solid var(--color-divider); color: var(--color-cyan); background: var(--color-surface); cursor: pointer; }
-  .load-more span { margin-left: 8px; color: var(--color-text-muted); font-family: var(--font-mono); font-size: 12px; }
 }

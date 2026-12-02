@@ -10,11 +10,11 @@
   .detail-art__axis, .detail-art__coordinate { display: none; }
   .detail-art__open { position: absolute; right: 8px; bottom: 8px; z-index: 2; padding: 5px 8px; border-radius: 999px; color: var(--color-cyan); background: rgb(11 16 20 / 80%); font-size: 12px; text-decoration: none; }
   .detail-art__open:hover { color: var(--color-page); background: var(--color-cyan); }
-  .event-facts { display: grid; grid-template-columns: 1fr 1fr; margin: 0; border-top: 1px solid var(--color-divider); }
-  .event-facts > div { display: flex; min-width: 0; min-height: 42px; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--color-divider); }
-  .event-facts > div:nth-child(odd) { margin-right: 16px; }
+  .event-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; }
+  .event-facts > div { display: grid; min-width: 0; min-height: 58px; align-content: start; align-items: start; gap: 4px; padding: 8px 10px; border: 1px solid var(--color-divider); border-radius: var(--radius-sm); background: var(--color-surface); }
   .event-facts dt { color: var(--color-text-muted); font-size: var(--text-meta); }
-  .event-facts dd.activity-badges { justify-content: flex-end; }
-  .event-facts dd { min-width: 0; margin: 0; overflow: hidden; color: var(--color-text); font-family: var(--font-mono); font-size: 12px; text-align: right; text-overflow: ellipsis; white-space: nowrap; }
+  .event-facts dd { min-width: 0; margin: 0; overflow: hidden; overflow-wrap: anywhere; color: var(--color-text); font-family: var(--font-mono); font-size: 12px; text-align: start; }
+  .event-facts dd.activity-badges { justify-content: flex-start; }
+  .event-facts__coordinates > span { white-space: nowrap; }
   .fact-rating { display: flex; align-items: center; gap: 4px; color: var(--color-amber) !important; }
 }

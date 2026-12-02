@@ -1,9 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  countEventsByYear,
   filterEvents,
-  getYearRange,
   INITIAL_FILTERS,
   matchesQuery,
   sortEventsByDate,
@@ -121,16 +119,6 @@ test("archive activity type filtering includes non-MD records without treating t
     ).map((event) => event.id),
     ["goruck"],
   );
-});
-
-test("filtered calendar counts are derived from visible events", () => {
-  assert.deepEqual(countEventsByYear(events.slice(0, 1)), { 2024: 1 });
-  assert.deepEqual(countEventsByYear(events), { 2023: 1, 2024: 2 });
-});
-
-test("year range ignores undated events", () => {
-  assert.deepEqual(getYearRange(events), { min: 2023, max: 2024 });
-  assert.equal(getYearRange([events[2]]), null);
 });
 
 test("date sorting toggles direction without moving unknown dates ahead", () => {

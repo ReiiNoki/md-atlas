@@ -1,7 +1,6 @@
 @layer utilities {
   @media (max-width: 1100px) {
     .intel-topbar { grid-template-columns: 144px minmax(190px, .8fr) minmax(150px, 1fr) 48px 48px; gap: 12px; padding-right: 16px; padding-left: 16px; }
-    .intel-totals, .intel-select--region, .intel-select--year { display: none; }
     .intel-brand__text small { display: none; }
     .intel-tabs { grid-column: 2; }
     .intel-search { grid-column: 3; }

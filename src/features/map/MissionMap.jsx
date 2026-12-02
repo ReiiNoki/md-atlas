@@ -20,7 +20,7 @@ function toGeoJson(events, selectedId) {
       .filter((event) => typeof event.lat === "number" && typeof event.lng === "number")
       .map((event) => ({
         type: "Feature",
-        geometry: { type: "Point", coordinates: eventDisplayPosition(event).coordinates },
+        geometry: { type: "Point", coordinates: eventDisplayPosition(event) },
         properties: {
           id: event.id,
           title: event.title,
@@ -30,7 +30,6 @@ function toGeoJson(events, selectedId) {
           address: event.address ?? "",
           date: event.date ?? "—",
           selected: event.id === selectedId,
-          positionKind: eventDisplayPosition(event).kind,
         },
       })),
   };
@@ -210,7 +209,7 @@ export function MissionMap({ events, selectedEvent, onSelect }) {
       const selected = selectedRef.current;
       if (typeof selected?.lat === "number" && typeof selected?.lng === "number") {
         map.flyTo({
-          center: eventDisplayPosition(selected).coordinates,
+          center: eventDisplayPosition(selected),
           zoom: Math.max(map.getZoom(), 4),
           duration: 800,
         });
@@ -245,7 +244,7 @@ export function MissionMap({ events, selectedEvent, onSelect }) {
     }
 
     map.flyTo({
-      center: eventDisplayPosition(selectedEvent).coordinates,
+      center: eventDisplayPosition(selectedEvent),
       zoom: Math.max(map.getZoom(), 4),
       duration: 800,
     });

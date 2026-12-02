@@ -21,6 +21,10 @@
   .mission-route-preview small { display: block; margin: 8px 0; color: var(--color-text-muted); }
   .mission-route-preview a { color: var(--color-cyan); font-size: 11px; }
   .mission-route-preview__selection b { color: var(--color-amber); overflow-wrap: anywhere; }
+  .mission-route-preview__portals { display: grid; gap: 4px; margin: 0; padding-inline-start: 18px; color: var(--color-text-secondary); overflow-wrap: anywhere; }
+  /* Keep Portal names above all badges, including selected and focused ones. */
+  .mission-route-point-popup { z-index: 5; }
+  .mission-route-point-popup .maplibregl-popup-content { max-width: min(240px, calc(100vw - 48px)); color: var(--color-text); overflow-wrap: anywhere; pointer-events: none !important; }
   .mission-route-icon { display: grid; width: 44px; height: 44px; padding: 1px; place-items: center; border: 2px solid var(--color-cyan); border-radius: 50%; color: var(--color-text); background: #061923; box-shadow: 0 2px 8px #0009; cursor: pointer; }
   .mission-route-icon[hidden] { display: none; }
   .mission-route-icon img { width: 38px; height: 38px; border-radius: 50%; object-fit: contain; }

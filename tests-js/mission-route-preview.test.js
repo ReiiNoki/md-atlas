@@ -1,11 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { missionBounds, missionDisplayCenter, portalFeatures, routeFeatures, PREVIEW_EVENT_ID } from "../src/features/map/missionRoutePreview.js";
+import { geometricMapCenter as centerOf } from "../src/domain/geography/mapCenter.js";
+import { missionBounds, portalFeatures, routeFeatures } from "../src/features/map/missionRoutePreview.js";
 const data = JSON.parse(await readFile(new URL("../public/prototypes/shanghai-missions.json", import.meta.url), "utf8"));
 
 test("Shanghai prototype preserves 18 original badges and explicitly unordered source geometry", () => {
-  assert.equal(data.eventId, PREVIEW_EVENT_ID);
+  assert.equal(data.eventId, "md-2026-shanghai-eac8");
   assert.equal(data.missions.length, 18);
   assert.equal(new Set(data.missions.map((m) => m.id)).size, 18);
   assert.deepEqual(data.missions.map((m) => m.index), Array.from({ length: 18 }, (_, i) => i + 1));
@@ -14,7 +15,6 @@ test("Shanghai prototype preserves 18 original badges and explicitly unordered s
   assert.ok(data.source.meaning.includes("not required order or walking navigation"));
 });
 test("display center de-duplicates portals, handles coincident points and resists outliers", () => {
-  const centerOf = (points) => missionDisplayCenter([{ points }]);
   assert.equal(centerOf([]), null);
   assert.deepEqual(centerOf([[121, 31]]), [121, 31]);
   assert.deepEqual(centerOf([[121, 31], [121, 31]]), [121, 31]);
@@ -26,7 +26,7 @@ test("display center de-duplicates portals, handles coincident points and resist
   assert.ok(Math.abs(nearPortal[0] - 121.01) < 0.000001);
   assert.equal(nearPortal[1], 31);
   const before = JSON.stringify(data.missions);
-  const center = missionDisplayCenter(data.missions);
+  const center = centerOf(data.missions.flatMap(({ points }) => points));
   assert.ok(center.every(Number.isFinite));
   assert.ok(center[0] > 121.4 && center[0] < 121.5 && center[1] > 31.15 && center[1] < 31.25);
   assert.equal(JSON.stringify(data.missions), before, "Display calculation does not mutate source data");
@@ -40,6 +40,8 @@ test("map geometry preserves source order, longitude/latitude and mission identi
     assert.equal(line.properties.id, data.missions[i].id);
     assert.deepEqual(line.geometry.coordinates, data.missions[i].points);
   }
+  const names = data.missions.flatMap((mission) => mission.portalNames.map((title) => ({ id: mission.id, title })));
+  assert.deepEqual(points.features.map(({ properties }) => properties), names);
   const bounds = missionBounds(data.missions);
   for (const { geometry: { coordinates: [lng, lat] } } of points.features) {
     assert.ok(lng >= bounds[0][0] && lng <= bounds[1][0] && lat >= bounds[0][1] && lat <= bounds[1][1]);

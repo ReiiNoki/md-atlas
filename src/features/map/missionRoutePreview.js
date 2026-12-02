@@ -1,6 +1,3 @@
-import { geometricMapCenter } from "../../domain/geography/mapCenter.js";
-
-export const PREVIEW_EVENT_ID = "md-2026-shanghai-eac8";
 export const ROUTE_MIN_ZOOM = 9.5;
 
 export function routeFeatures(missions) {
@@ -26,10 +23,6 @@ export function portalFeatures(missions) {
   return { type: "FeatureCollection", features: missions.flatMap((m) => m.points.map((point, index) => ({
     type: "Feature", properties: { id: m.id, title: m.portalNames[index] }, geometry: { type: "Point", coordinates: point },
   }))) };
-}
-
-export function missionDisplayCenter(missions) {
-  return geometricMapCenter(missions.flatMap((m) => m.points));
 }
 
 export function missionBounds(missions) {

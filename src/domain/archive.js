@@ -51,20 +51,6 @@ export function filterEvents(
   });
 }
 
-export function countEventsByYear(events) {
-  return events.reduce((counts, event) => {
-    if (typeof event.year !== "number") return counts;
-    counts[event.year] = (counts[event.year] ?? 0) + 1;
-    return counts;
-  }, {});
-}
-
-export function getYearRange(events) {
-  const years = events.map((event) => event.year).filter(Number.isFinite);
-  if (!years.length) return null;
-  return { min: Math.min(...years), max: Math.max(...years) };
-}
-
 export function sortEventsByDate(events, direction = "desc") {
   const multiplier = direction === "asc" ? 1 : -1;
   return events

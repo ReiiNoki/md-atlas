@@ -10,10 +10,15 @@ import { MapSelectionSummary } from "./MapSelectionSummary.jsx";
 import { missionBounds, portalFeatures, routeFeatures, ROUTE_MIN_ZOOM } from "./missionRoutePreview.js";
 
 const labels = {
-  zh: { title: "任务地图", note: "任务均为任意顺序；虚线仅为来源点序连线，不是必走顺序或步行导航。", incomplete: "虚线仅连接资料中相邻的已知点位，缺失处断开。不代表必走顺序或步行导航。", fit: "查看全部任务", hide: "隐藏路径", show: "显示路径", hidePoints: "隐藏点位", showPoints: "显示点位", choose: "选择任务", all: "全部任务", loading: "正在加载任务图标与点位…", error: "任务图层加载失败", retry: "重试", portals: "个已知任务点", source: "点位连线来源", zoom: "放大到城市后显示任务图标", icon: "原始图标暂不可用", intel: "在 Intel 查看", collapse: "收起面板", expand: "展开面板", close: "退出任务地图", missing: "个点位坐标缺失" },
-  en: { title: "Mission map", note: "All missions are any-order. Dashed lines follow published portal order, not required order or walking directions.", incomplete: "Dashed lines connect adjacent recorded points and break at missing coordinates. Not required order or walking directions.", fit: "Fit all missions", hide: "Hide paths", show: "Show paths", hidePoints: "Hide points", showPoints: "Show points", choose: "Choose mission", all: "All missions", loading: "Loading mission icons and portals…", error: "Mission layer could not load", retry: "Retry", portals: "known mission points", source: "Geometry source", zoom: "Zoom into the city to see mission icons", icon: "Original icon unavailable", intel: "Open in Intel", collapse: "Collapse panel", expand: "Expand panel", close: "Exit mission map", missing: "point coordinates missing" },
-  ja: { title: "ミッション地図", note: "すべてのミッションは順不同。破線は公開地点順の模式線で、必須順序や徒歩案内ではありません。", incomplete: "破線は記録上の隣接地点を結び、座標が欠落した箇所では途切れます。必須順序や徒歩案内ではありません。", fit: "全ミッションを表示", hide: "線を隠す", show: "線を表示", hidePoints: "地点を隠す", showPoints: "地点を表示", choose: "ミッションを選択", all: "全ミッション", loading: "ミッションを読み込み中…", error: "読み込みに失敗しました", retry: "再試行", portals: "既知の地点", source: "模式線の出典", zoom: "都市まで拡大するとアイコンを表示", icon: "元の画像なし", intel: "Intel で開く", collapse: "パネルを畳む", expand: "パネルを開く", close: "ミッション地図を終了", missing: "地点の座標が欠落" },
+  zh: { title: "任务地图", note: "任务均为任意顺序；虚线仅为来源点序连线，不是必走顺序或步行导航。", incomplete: "虚线仅连接资料中相邻的已知点位，缺失处断开。不代表必走顺序或步行导航。", fit: "查看全部任务", hide: "隐藏路径", show: "显示路径", choose: "选择任务", all: "全部任务", loading: "正在加载任务图标与点位…", error: "任务图层加载失败", retry: "重试", zoom: "放大到城市后显示任务图标", icon: "原始图标暂不可用", intel: "在 Intel 查看", collapse: "收起面板", expand: "展开面板", close: "退出任务地图", missing: "个点位坐标缺失", pointList: "Portal 列表", unnamedPoint: "未命名点位" },
+  en: { title: "Mission map", note: "All missions are any-order. Dashed lines follow published portal order, not required order or walking directions.", incomplete: "Dashed lines connect adjacent recorded points and break at missing coordinates. Not required order or walking directions.", fit: "Fit all missions", hide: "Hide paths", show: "Show paths", choose: "Choose mission", all: "All missions", loading: "Loading mission icons and portals…", error: "Mission layer could not load", retry: "Retry", zoom: "Zoom into the city to see mission icons", icon: "Original icon unavailable", intel: "Open in Intel", collapse: "Collapse panel", expand: "Expand panel", close: "Exit mission map", missing: "point coordinates missing", pointList: "Portal list", unnamedPoint: "Unnamed point" },
+  ja: { title: "ミッション地図", note: "すべてのミッションは順不同。破線は公開地点順の模式線で、必須順序や徒歩案内ではありません。", incomplete: "破線は記録上の隣接地点を結び、座標が欠落した箇所では途切れます。必須順序や徒歩案内ではありません。", fit: "全ミッションを表示", hide: "線を隠す", show: "線を表示", choose: "ミッションを選択", all: "全ミッション", loading: "ミッションを読み込み中…", error: "読み込みに失敗しました", retry: "再試行", zoom: "都市まで拡大するとアイコンを表示", icon: "元の画像なし", intel: "Intel で開く", collapse: "パネルを畳む", expand: "パネルを開く", close: "ミッション地図を終了", missing: "地点の座標が欠落", pointList: "ポータル一覧", unnamedPoint: "名称不明の地点" },
 };
+
+const PORTAL_LAYER = "preview-selected-portals";
+const PATH_LAYER = "preview-paths";
+const SELECTABLE_LAYERS = [PORTAL_LAYER, PATH_LAYER];
+const pointName = (title, fallback) => typeof title === "string" && title.trim() ? title.trim() : fallback;
 
 export function MissionRoutePreview({ map, event, onClose }) {
   const { language } = useLanguage();
@@ -35,7 +40,25 @@ export function MissionRoutePreview({ map, event, onClose }) {
     const controller = new AbortController();
     const markers = [];
     const activityVisibility = [];
-    let alive = true, clickPath, updateZoom, frame;
+    let alive = true, clickFeature, hoverPortal, updateZoom, frame, portalPopup, activePoint;
+    let hoveringPortal = false;
+    const clearPortal = () => {
+      portalPopup?.remove();
+      activePoint = null;
+      if (hoveringPortal) map.getCanvas().style.cursor = "";
+      hoveringPortal = false;
+    };
+    const showPortal = (feature, lngLat) => {
+      const [lng, lat] = feature.geometry.coordinates;
+      const displayLng = lng + 360 * Math.round((lngLat.lng - lng) / 360);
+      const title = pointName(feature.properties.title, text.unnamedPoint);
+      const key = JSON.stringify([displayLng, lat, title]);
+      if (key === activePoint && portalPopup?.isOpen()) return;
+      portalPopup ??= new maplibregl.Popup({ closeButton: false, offset: 10, className: "mission-route-point-popup" });
+      portalPopup.setLngLat([displayLng, lat]).setText(title);
+      if (!portalPopup.isOpen()) portalPopup.addTo(map);
+      activePoint = key;
+    };
     setPayload(null); setError(false); setSelected(null); setShown(true); setCollapsed(false);
     const padding = () => {
       const box = map.getContainer().getBoundingClientRect();
@@ -72,16 +95,23 @@ export function MissionRoutePreview({ map, event, onClose }) {
         map.addSource("preview-portals", { type: "geojson", data: portalFeatures(missions) });
         map.addLayer({ id: "preview-paths", type: "line", source: "preview-routes", minzoom: ROUTE_MIN_ZOOM,
           paint: { "line-color": "#42d6df", "line-width": 1.5, "line-opacity": 0.55, "line-dasharray": [2, 2] } });
-        map.addLayer({ id: "preview-selected-portals", type: "circle", source: "preview-portals", minzoom: ROUTE_MIN_ZOOM,
-          filter: ["==", ["get", "id"], ""], paint: { "circle-radius": 4, "circle-color": "#ffd600", "circle-stroke-color": "#061923", "circle-stroke-width": 2 } });
+        map.addLayer({ id: PORTAL_LAYER, type: "circle", source: "preview-portals", minzoom: ROUTE_MIN_ZOOM,
+          filter: ["==", ["get", "id"], ""], paint: { "circle-radius": 5, "circle-color": "#ffd600", "circle-stroke-color": "#061923", "circle-stroke-width": 2 } });
         const choose = (id, fly = false) => {
+          clearPortal();
           const mission = missions.find((m) => m.id === id);
           setSelected(mission ?? null);
           map.setPaintProperty("preview-paths", "line-color", ["case", ["==", ["get", "id"], id], "#ffd600", "#42d6df"]);
           map.setPaintProperty("preview-paths", "line-opacity", id ? ["case", ["==", ["get", "id"], id], 1, 0.2] : 0.55);
           map.setPaintProperty("preview-paths", "line-width", id ? ["case", ["==", ["get", "id"], id], 2.5, 1.5] : 1.5);
           map.setFilter("preview-selected-portals", ["==", ["get", "id"], id]);
-          markers.forEach(({ missionId, element }) => { element.classList.toggle("is-selected", missionId === id); element.setAttribute("aria-pressed", String(missionId === id)); });
+          markers.forEach(({ missionId, element, marker }) => {
+            const active = missionId === id;
+            element.classList.toggle("is-selected", active);
+            element.setAttribute("aria-pressed", String(active));
+            // Leave the first Portal exposed underneath its mission badge.
+            marker.setOffset(active ? [0, -30] : [0, 0]);
+          });
           if (fly && mission?.points.length) {
             if (map.getContainer().clientWidth <= 760) {
               if (panel.current?.contains(document.activeElement)) panel.current.querySelector(".mission-route-preview__toggle")?.focus();
@@ -107,13 +137,32 @@ export function MissionRoutePreview({ map, event, onClose }) {
           const marker = new maplibregl.Marker({ element }).setLngLat(mission.points[0]).addTo(map);
           markers.push({ marker, element, missionId: mission.id });
         }
-        updateZoom = () => markers.forEach(({ element }) => { element.hidden = map.getZoom() < ROUTE_MIN_ZOOM; });
+        updateZoom = () => {
+          const hidden = map.getZoom() < ROUTE_MIN_ZOOM;
+          if (hidden) clearPortal();
+          markers.forEach(({ element }) => { element.hidden = hidden; });
+        };
         map.on("zoom", updateZoom); updateZoom();
-        clickPath = (e) => { const id = e.features?.[0]?.properties?.id; if (id) choose(id, true); };
-        map.on("click", "preview-paths", clickPath);
+        hoverPortal = (e) => {
+          const portal = e.features?.[0];
+          if (!portal) return;
+          hoveringPortal = true;
+          map.getCanvas().style.cursor = "pointer";
+          showPortal(portal, e.lngLat);
+        };
+        clickFeature = (e) => {
+          const portal = e.features?.find((feature) => feature.layer.id === PORTAL_LAYER);
+          if (portal) { showPortal(portal, e.lngLat); return; }
+          const id = e.features?.[0]?.properties?.id;
+          if (id) choose(id, true);
+        };
+        map.on("mousemove", PORTAL_LAYER, hoverPortal);
+        map.on("mouseleave", PORTAL_LAYER, clearPortal);
+        map.on("click", SELECTABLE_LAYERS, clickFeature);
         const fit = () => { choose(""); map.fitBounds(missionBounds(missions), { padding: padding(), maxZoom: 12.5, duration: 600 }); };
         actions.current = { fit, choose, toggle: (visible) => {
-          for (const layer of ["preview-paths", "preview-selected-portals"]) map.setLayoutProperty(layer, "visibility", visible ? "visible" : "none");
+          if (!visible) clearPortal();
+          for (const layer of SELECTABLE_LAYERS) map.setLayoutProperty(layer, "visibility", visible ? "visible" : "none");
         } };
         setPayload(missions);
         frame = requestAnimationFrame(() => { if (alive) fit(); });
@@ -134,7 +183,12 @@ export function MissionRoutePreview({ map, event, onClose }) {
     return () => {
       alive = false; controller.abort(); cancelAnimationFrame(frame); actions.current = null;
       if (updateZoom) map.off("zoom", updateZoom);
-      if (clickPath) map.off("click", "preview-paths", clickPath);
+      if (clickFeature) map.off("click", SELECTABLE_LAYERS, clickFeature);
+      if (hoverPortal) {
+        map.off("mousemove", PORTAL_LAYER, hoverPortal);
+        map.off("mouseleave", PORTAL_LAYER, clearPortal);
+      }
+      clearPortal();
       markers.forEach(({ marker }) => marker.remove());
       if (map.getStyle()) {
         for (const [layer, visibility] of activityVisibility) if (map.getLayer(layer)) map.setLayoutProperty(layer, "visibility", visibility);
@@ -142,10 +196,10 @@ export function MissionRoutePreview({ map, event, onClose }) {
         for (const id of ["preview-portals", "preview-routes"]) if (map.getSource(id)) map.removeSource(id);
       }
     };
-  }, [map, eventId, detailPath, config, language, text.icon, attempt]);
+  }, [map, eventId, detailPath, config, language, text.icon, text.unnamedPoint, attempt]);
 
   const select = (id) => { actions.current?.choose(id, true); if (!id) actions.current?.fit(); };
-  return <section ref={panel} className={`mission-route-preview ${collapsed ? "is-collapsed" : ""}`} aria-label={heading} data-event-id={eventId} data-paths-shown={shown} data-selected-mission={selected?.id ?? ""}>
+  return <section ref={panel} className="mission-route-preview" aria-label={heading} data-event-id={eventId} data-paths-shown={shown} data-selected-mission={selected?.id ?? ""}>
     <header className="selection-strip">
       <button type="button" className="mission-route-preview__toggle" aria-expanded={!collapsed} aria-controls="mission-map-options" title={collapsed ? text.expand : text.collapse} onClick={() => setCollapsed((value) => !value)}>
         <MapSelectionSummary event={event} />
@@ -164,7 +218,7 @@ export function MissionRoutePreview({ map, event, onClose }) {
         <label><span>{text.choose}</span><select value={selected?.id ?? ""} onChange={(e) => select(e.target.value)}>
           <option value="">{text.all}</option>{payload.map((m) => <option key={m.id} value={m.id}>{m.index}. {m.title}</option>)}
         </select></label>
-        {selected ? <div className="mission-route-preview__selection"><b>{selected.title}</b><span>{selected.points.length} {text.portals} · {selected.rating?.toFixed(1) ?? "—"}% · {selected.distanceMeters ?? "—"} m</span>{selected.missingPoints ? <span>{selected.missingPoints} {text.missing}</span> : null}<a href={selected.intelUrl} target="_blank" rel="noreferrer">{text.intel}</a></div> : <small>{text.zoom}</small>}
+        {selected ? <div className="mission-route-preview__selection"><b>{selected.title}</b><span>{selected.rating?.toFixed(1) ?? "—"}% · {selected.distanceMeters ?? "—"} m</span>{selected.missingPoints ? <span>{selected.missingPoints} {text.missing}</span> : null}<a href={selected.intelUrl} target="_blank" rel="noreferrer">{text.intel}</a>{selected.points.length ? <><strong>{text.pointList}</strong><ul className="mission-route-preview__portals" aria-label={text.pointList}>{selected.portalNames.map((name, index) => <li key={index}>{pointName(name, text.unnamedPoint)}</li>)}</ul></> : null}</div> : <small>{text.zoom}</small>}
       </>}
     </div>
   </section>;

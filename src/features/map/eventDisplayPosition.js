@@ -5,7 +5,7 @@ export function eventDisplayPosition(event) {
   // A changed activity falls back until its display snapshot is explicitly refreshed.
   if (record && record.missionCount === event.missionCount &&
       record.original[0] === event.lng && record.original[1] === event.lat) {
-    return { coordinates: record.center, kind: record.complete ? "complete" : "partial", uniquePoints: record.uniquePoints };
+    return record.center;
   }
-  return { coordinates: [event.lng, event.lat], kind: "original", uniquePoints: 0 };
+  return [event.lng, event.lat];
 }
