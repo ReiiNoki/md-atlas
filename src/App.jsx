@@ -102,7 +102,7 @@ function Explorer() {
       {/* Lightweight owners stay mounted; expensive view subtrees do not.
           This preserves feed region/count while calendar/table-local state resets. */}
       <MapScreen active={!searchBlocked && view === "map"} events={filteredEvents}
-        selectedEvent={selectedEvent} onSelect={selectEvent}
+        selectedEvent={selectedEvent} onSelect={selectEvent} missionMapId={explorer.state.missionMapId} onExitMissionMap={explorer.exitMissionMap}
         onOpenArchive={() => changeView("archive")} panels={panels} />
       <ArchiveScreen active={!searchBlocked && view === "archive"} detailEnabled={view === "archive"}
         request={officialRequest} events={filteredEvents} selectedEvent={selectedEvent}

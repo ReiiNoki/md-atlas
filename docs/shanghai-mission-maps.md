@@ -1,10 +1,10 @@
 # Shanghai mission maps — local UI acceptance
 
-Supported events are explicitly limited to `md-2026-shanghai-eac8` (18 missions) and `md-shanghai-09d6` (36 missions). Each dossier has a “View mission map” link. Entry links use `#missionMap=<event-id>` without search filters, so opening the archive still shows all 802 activities. The legacy Shanghai 2026 opt-in link remains supported. No other event downloads prototype assets.
+Supported events are explicitly limited to `md-2026-shanghai-eac8` (18 missions) and `md-shanghai-09d6` (36 missions). Each dossier has a “View mission map” link. Entry links use `/map/<event-id>` without search filters, so opening the archive still shows all 802 activities. The legacy Shanghai 2026 opt-in link remains supported. No other event downloads prototype assets.
 
 Local links:
-- `http://127.0.0.1:5173/#missionMap=md-2026-shanghai-eac8`
-- `http://127.0.0.1:5173/#missionMap=md-shanghai-09d6`
+- `http://127.0.0.1:5173/map/md-2026-shanghai-eac8`
+- `http://127.0.0.1:5173/map/md-shanghai-09d6`
 
 2026 uses the saved Bannergress banner response directly for all 18 original badges and 110 points. Its 18 schematic lines are generated from Bannergress steps, not the previous MDTrace asset. Rebuild with `node frontend/scripts/build-shanghai-2026-map.mjs`. All missions are any-order; the warning remains in the panel. No source links are shown in the panel.
 
@@ -12,6 +12,6 @@ Local links:
 
 `node frontend/scripts/import-shanghai-2016-badges.mjs <saved-api-response.json>` validates and imports only the authorized badge fields. `node frontend/scripts/build-shanghai-2016-map.mjs` explicitly creates only `public/prototypes/shanghai-2016-missions.json` from the local point and badge snapshots; it does not run the business-data merge/build/publish pipeline or write `public/data/**`. Existing 2026 source asset is preserved.
 
-Interaction: 1.5 px schematic lines and 2.5 px selected lines; city-zoom markers; marker/dropdown selection; yellow highlight; visibility toggle covers both lines and selected points; Fit all resets selection. The activity banner is the panel header; clicking it toggles the mission controls. Phone selection collapses the controls back to the banner and uses panel-aware fit padding. The semantic warning remains in the expanded controls. Ordinary activity markers and the detail drawer are hidden only while mission mode is displayed; exit restores the same map's activity layers. Exit removes hash opt-in and clears markers, sources, layers, listeners and pending fetches. Archive navigation unmounts the map; returning restores the explicit event's mission mode. No dependency or deployment configuration changed.
+Interaction: 1.5 px schematic lines and 2.5 px selected lines; city-zoom markers; marker/dropdown selection; yellow highlight; visibility toggle covers both lines and selected points; Fit all resets selection. The activity banner is the panel header; clicking it toggles the mission controls. Phone selection collapses the controls back to the banner and uses panel-aware fit padding. The semantic warning remains in the expanded controls. Ordinary activity markers and the detail drawer are hidden only while mission mode is displayed; exit restores the same map's activity layers. Exit leaves the mission-map route and clears markers, sources, layers, listeners and pending fetches. Archive navigation unmounts the map; returning restores the explicit event's mission mode. No dependency or deployment configuration changed.
 
 Validation: frontend check, full browser smoke, plus dedicated Chromium scenarios for both events in Chinese desktop (1440px), English phone (390px), and Japanese narrow phone (320px). The dedicated scenarios verify identities/counts, 18 real 2026 badges and 36 real 2016 badges, along with schematic line segments and gap handling, mission selection, mobile non-occlusion, consistent visibility, exit/source cleanup/re-entry/remount, ordinary-map resource isolation and unfiltered archive count. Local evidence: `%TEMP%/md-atlas-two-shanghai-lzCEiA/`. The deterministic basemap fixture is used for that acceptance run; badges are fetched as real images. No commit, push or deployment.

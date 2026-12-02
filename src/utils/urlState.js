@@ -1,5 +1,5 @@
 import { BASE_PATH } from "../../site.config.js";
-import { missionMapEvent } from "../domain/missionMaps.js";
+import { hasMissionMap, missionMapEvent, missionMapLink } from "../domain/missionMaps.js";
 import { INITIAL_FILTERS } from "../domain/archive.js";
 import { ACTIVITY_TYPES, OFFICIAL_MISSION_TYPES } from "../domain/activityTypes.js";
 import { EVENT_TAG_IDS } from "../domain/eventTags.js";
@@ -21,11 +21,12 @@ function parsePathname(pathname) {
   if (!pathname.startsWith(BASE_PATH)) return { view: "map", event: null };
   const path = pathname.slice(BASE_PATH.length).replace(/\/$/, "");
   if (URL_VIEWS.includes(path) && path !== "map") return { view: path, event: null };
-  const match = /^md\/([^/]+)$/.exec(path);
+  const match = /^(md|map)\/([^/]+)$/.exec(path);
   if (match) {
     try {
-      const event = decodeURIComponent(match[1]);
-      if (event) return { view: "archive", event };
+      const event = decodeURIComponent(match[2]);
+      if (match[1] === "map" && hasMissionMap(event)) return { view: "map", event, missionMapId: event };
+      if (match[1] === "md" && event) return { view: "archive", event };
     } catch { /* Malformed encoding is an invalid route, not a boot error. */ }
   }
   return { view: "map", event: null };
@@ -34,10 +35,11 @@ function parsePathname(pathname) {
 /** Pathname owns navigation/selection; query parameters own filters only. */
 export function parseUrlState({ pathname = BASE_PATH, search = "", hash = "" } = {}) {
   const params = new URLSearchParams(search);
-  const missionEvent = missionMapEvent(hash);
+  const legacy = new URLSearchParams(hash.slice(1));
+  const missionEvent = missionMapEvent(hash) ?? (legacy.get("missionPreview") === "shanghai" ? "md-2026-shanghai-eac8" : null);
   const parsedRoute = parsePathname(pathname);
-  const route = missionEvent && (parsedRoute.view === "map" || parsedRoute.event === missionEvent)
-    ? { view: "map", event: missionEvent } : parsedRoute;
+  const route = !parsedRoute.missionMapId && missionEvent && (pathname === BASE_PATH || pathname === BASE_PATH.slice(0, -1) || parsedRoute.event === missionEvent)
+    ? { view: "map", event: missionEvent, missionMapId: missionEvent } : parsedRoute;
   const yearParam = params.get("year");
   const regionParam = params.get("region");
   const countryParam = params.get("country");
@@ -66,6 +68,7 @@ export function parseUrlState({ pathname = BASE_PATH, search = "", hash = "" } =
       status: URL_STATUSES.includes(statusParam) ? statusParam : "all",
     },
     event: route.event,
+    ...(route.missionMapId ? { missionMapId: route.missionMapId } : {}),
   };
 }
 
@@ -77,9 +80,10 @@ export function openMissionMapUrl(href) {
 }
 
 /** Generate canonical mounted paths and omit default filter parameters. */
-export function serializeUrlState({ view = "map", filters = INITIAL_FILTERS, event = null } = {}) {
+export function serializeUrlState({ view = "map", filters = INITIAL_FILTERS, event = null, missionMapId = null } = {}) {
   const params = new URLSearchParams();
-  const pathname = event ? `${BASE_PATH}md/${encodeURIComponent(event)}`
+  const pathname = view === "map" && event && event === missionMapId ? missionMapLink(event, BASE_PATH)
+    : event ? `${BASE_PATH}md/${encodeURIComponent(event)}`
     : URL_VIEWS.includes(view) && view !== "map" ? `${BASE_PATH}${view}` : BASE_PATH;
   const { query, year, region, country, missionDayType, eventTag, status } = filters;
   if (query && query.trim()) params.set("q", query);

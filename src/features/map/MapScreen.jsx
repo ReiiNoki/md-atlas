@@ -5,7 +5,7 @@ import { initialMapFeedOpen } from "./feedState";
 
 // This lightweight owner remains mounted. Only the workspace/map unmounts:
 // feed region and phone/desktop open state keep their original lifetime.
-export function MapScreen({ active, events, selectedEvent, onSelect, onOpenArchive, panels }) {
+export function MapScreen({ active, events, selectedEvent, onSelect, missionMapId, onExitMissionMap, onOpenArchive, panels }) {
   const [feedRegion, setFeedRegion] = useState("all");
   const [feed, setFeed] = useState(() => ({
     version: panels.feedCloseVersion,
@@ -24,6 +24,8 @@ export function MapScreen({ active, events, selectedEvent, onSelect, onOpenArchi
         events={events}
         selectedEvent={selectedEvent}
         onSelect={onSelect}
+        missionMapId={missionMapId}
+        onExitMissionMap={onExitMissionMap}
         feedEvents={feedEvents}
         feedRegion={feedRegion}
         onFeedRegionChange={setFeedRegion}

@@ -14,6 +14,8 @@ export function MapWorkspace({
   events,
   selectedEvent,
   onSelect,
+  missionMapId,
+  onExitMissionMap,
   feedEvents,
   feedRegion,
   onFeedRegionChange,
@@ -33,6 +35,8 @@ export function MapWorkspace({
           events={events}
           selectedEvent={selectedEvent}
           onSelect={onSelect}
+          missionMapId={missionMapId}
+          onExitMissionMap={onExitMissionMap}
           onCloseDetail={onCloseDetail}
         />
       </Suspense>

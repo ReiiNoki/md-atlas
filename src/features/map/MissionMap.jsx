@@ -6,7 +6,7 @@ import { applyMapLanguage, createIntelMapStyle } from "./intelMapStyle";
 import { useLanguage } from "../../i18n.jsx";
 import { eventMapLocation, eventMapTitle } from "../../utils/eventMapLabel";
 import { MissionRoutePreview } from "./MissionRoutePreview.jsx";
-import { hasMissionMap, missionMapEvent, missionMapLink } from "../../domain/missionMaps.js";
+import { hasMissionMap, missionMapLink } from "../../domain/missionMaps.js";
 import { openMissionMapUrl } from "../../utils/urlState.js";
 import { eventDisplayPosition } from "./eventDisplayPosition.js";
 
@@ -83,7 +83,7 @@ function addEventLayers(map, events, selectedId) {
   });
 }
 
-export function MissionMap({ events, selectedEvent, onSelect, onCloseDetail }) {
+export function MissionMap({ events, selectedEvent, onSelect, missionMapId, onExitMissionMap, onCloseDetail }) {
   const { language, t } = useLanguage();
   const containerRef = useRef(null);
   const mapRef = useRef(null);
@@ -95,24 +95,14 @@ export function MissionMap({ events, selectedEvent, onSelect, onCloseDetail }) {
   const onSelectRef = useRef(onSelect);
   const [mapState, setMapState] = useState("loading");
   const [readyMap, setReadyMap] = useState(null);
-  const readMissionMode = () => missionMapEvent(window.location.hash) ??
-    (new URLSearchParams(window.location.hash.slice(1)).get("missionPreview") === "shanghai" ? "md-2026-shanghai-eac8" : null);
-  const [previewEventId, setPreviewEventId] = useState(readMissionMode);
-  useEffect(() => {
-    const sync = () => setPreviewEventId(readMissionMode());
-    window.addEventListener("hashchange", sync);
-    window.addEventListener("popstate", sync);
-    return () => { window.removeEventListener("hashchange", sync); window.removeEventListener("popstate", sync); };
-  }, []);
+  const preserveCamera = useRef(false);
   const closeMissionMap = useCallback((fromZoom = false) => {
-    const hash = new URLSearchParams(window.location.hash.slice(1));
-    hash.delete("missionMap"); hash.delete("missionPreview");
-    const path = fromZoom ? import.meta.env.BASE_URL : window.location.pathname;
-    window.history.replaceState(window.history.state, "", `${path}${window.location.search}${hash.size ? `#${hash}` : ""}`);
-    setPreviewEventId(null);
-    if (fromZoom) onCloseDetail();
-    // Do not reselect or recenter the map when leaving at overview zoom.
-  }, [onCloseDetail]);
+    if (fromZoom) {
+      preserveCamera.current = true;
+      onCloseDetail();
+    }
+    onExitMissionMap(fromZoom);
+  }, [onCloseDetail, onExitMissionMap]);
 
   useEffect(() => {
     eventsRef.current = events;
@@ -193,7 +183,7 @@ export function MissionMap({ events, selectedEvent, onSelect, onCloseDetail }) {
       if (!id) return;
       if (hasMissionMap(id)) {
         closePopup();
-        openMissionMapUrl(missionMapLink(id, `${import.meta.env.BASE_URL}${window.location.search}`));
+        openMissionMapUrl(missionMapLink(id, import.meta.env.BASE_URL, window.location.search));
       } else onSelectRef.current(id);
     };
 
@@ -244,7 +234,7 @@ export function MissionMap({ events, selectedEvent, onSelect, onCloseDetail }) {
   useEffect(() => {
     const map = mapRef.current;
     if (
-      !map ||
+      preserveCamera.current || !map ||
       typeof selectedEvent?.lat !== "number" ||
       typeof selectedEvent?.lng !== "number"
     ) {
@@ -257,6 +247,8 @@ export function MissionMap({ events, selectedEvent, onSelect, onCloseDetail }) {
       duration: 800,
     });
   }, [selectedEvent?.id, selectedEvent?.lat, selectedEvent?.lng]);
+
+  useEffect(() => { preserveCamera.current = false; }, [missionMapId]);
 
   const locate = () => {
     if (!navigator.geolocation) return;
@@ -271,7 +263,7 @@ export function MissionMap({ events, selectedEvent, onSelect, onCloseDetail }) {
 
   return (
     <div className="mission-map">
-      {previewEventId && readyMap && selectedEvent?.id === previewEventId ? <MissionRoutePreview key={previewEventId} map={readyMap} event={selectedEvent} onClose={() => closeMissionMap()} onZoomExit={closeMissionMap} /> : null}
+      {missionMapId && readyMap && selectedEvent?.id === missionMapId ? <MissionRoutePreview key={missionMapId} map={readyMap} event={selectedEvent} onClose={() => closeMissionMap()} onZoomExit={closeMissionMap} /> : null}
       <div className="mission-map__canvas" ref={containerRef} />
       {mapState !== "ready" ? (
         <div className={`map-state map-state--${mapState}`} role={mapState === "loading" ? "status" : "alert"}>

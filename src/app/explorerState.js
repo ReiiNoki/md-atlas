@@ -21,11 +21,11 @@ export function explorerReducer(state, action) {
   switch (action.type) {
     case "filter":
       return { ...state, filters: { ...state.filters, [action.key]: action.value },
-        event: null, defaultScope: "filtered", writeMode: action.key === "query" ? "replace" : "push", revision };
+        event: null, missionMapId: null, defaultScope: "filtered", writeMode: action.key === "query" ? "replace" : "push", revision };
     case "reset":
-      return { ...state, filters: INITIAL_FILTERS, event: null, defaultScope: "filtered", writeMode: "push", revision };
+      return { ...state, filters: INITIAL_FILTERS, event: null, missionMapId: null, defaultScope: "filtered", writeMode: "push", revision };
     case "select":
-      return { ...state, view: action.view ?? state.view, event: action.id,
+      return { ...state, view: action.view ?? state.view, event: action.id, missionMapId: null,
         defaultScope: "filtered", writeMode: "push", revision };
     case "view": {
       const clear = leavesArchiveOnlyState(state, action.view, action.officialEvents);
@@ -33,12 +33,14 @@ export function explorerReducer(state, action) {
         filters: clear ? { ...state.filters, missionDayType: "all" } : state.filters,
         // A primary-page action leaves ordinary resource routes. Explicit
         // mission-map mode restores its activity when returning to the map.
-        event: action.view === "map" ? action.missionMapEvent ?? null : null,
+        event: action.view === "map" ? state.missionMapId ?? null : null,
         defaultScope: clear ? "filtered" : state.defaultScope, writeMode: "push", revision };
     }
+    case "exitMissionMap":
+      return { ...state, missionMapId: null, event: action.fromZoom ? null : state.event, writeMode: "replace", revision };
     case "restore": {
       const restored = parseUrlState(action.location);
-      if (restored.event && ["map", "archive"].includes(action.historyState?.mdAtlasView)) {
+      if (restored.event && !restored.missionMapId && ["map", "archive"].includes(action.historyState?.mdAtlasView)) {
         restored.view = action.historyState.mdAtlasView;
       }
       return { ...restored, defaultScope: "filtered", writeMode: "replace", revision, routeVersion: revision };
@@ -46,7 +48,7 @@ export function explorerReducer(state, action) {
     case "invalidate":
       // Data becoming ready cannot undo a more recent user/history action.
       return action.expectedRevision === state.revision
-        ? { ...state, event: null, writeMode: "replace", revision, routeVersion: revision }
+        ? { ...state, event: null, missionMapId: null, writeMode: "replace", revision, routeVersion: revision }
         : state;
     default:
       return state;
@@ -77,8 +79,16 @@ export function resolveExplorerEvent(state, selectedId, source, filtered, archiv
 
 export function writeExplorerUrl(state, browser) {
   const { pathname, search } = serializeUrlState(state);
-  if (pathname === browser.location.pathname && search === browser.location.search) return false;
-  const url = `${pathname}${search}${browser.location.hash}`;
+  const previousHash = browser.location.hash ?? "";
+  const legacy = new URLSearchParams(previousHash.slice(1));
+  let hash = previousHash;
+  if (legacy.has("missionMap") || legacy.get("missionPreview") === "shanghai") {
+    legacy.delete("missionMap");
+    legacy.delete("missionPreview");
+    hash = legacy.size ? `#${legacy}` : "";
+  }
+  if (pathname === browser.location.pathname && search === browser.location.search && hash === previousHash) return false;
+  const url = `${pathname}${search}${hash}`;
   // Retain the originating screen for in-session Back/Forward to selections.
   // A refresh intentionally resolves the resource route to the archive screen.
   const historyState = { mdAtlasView: state.view };
