@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import * as maplibregl from "maplibre-gl";
 import mapWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import { LocateFixed, Minus, Plus } from "lucide-react";
@@ -6,7 +6,8 @@ import { applyMapLanguage, createIntelMapStyle } from "./intelMapStyle";
 import { useLanguage } from "../../i18n.jsx";
 import { eventMapLocation, eventMapTitle } from "../../utils/eventMapLabel";
 import { MissionRoutePreview } from "./MissionRoutePreview.jsx";
-import { missionMapEvent } from "../../domain/missionMaps.js";
+import { hasMissionMap, missionMapEvent, missionMapLink } from "../../domain/missionMaps.js";
+import { openMissionMapUrl } from "../../utils/urlState.js";
 import { eventDisplayPosition } from "./eventDisplayPosition.js";
 
 // MapLibre 6 ships its worker separately; let Vite bundle its imports and
@@ -82,7 +83,7 @@ function addEventLayers(map, events, selectedId) {
   });
 }
 
-export function MissionMap({ events, selectedEvent, onSelect }) {
+export function MissionMap({ events, selectedEvent, onSelect, onCloseDetail }) {
   const { language, t } = useLanguage();
   const containerRef = useRef(null);
   const mapRef = useRef(null);
@@ -103,12 +104,15 @@ export function MissionMap({ events, selectedEvent, onSelect }) {
     window.addEventListener("popstate", sync);
     return () => { window.removeEventListener("hashchange", sync); window.removeEventListener("popstate", sync); };
   }, []);
-  const closeMissionMap = () => {
+  const closeMissionMap = useCallback((fromZoom = false) => {
     const hash = new URLSearchParams(window.location.hash.slice(1));
     hash.delete("missionMap"); hash.delete("missionPreview");
-    window.history.replaceState(window.history.state, "", `${window.location.pathname}${window.location.search}${hash.size ? `#${hash}` : ""}`);
+    const path = fromZoom ? import.meta.env.BASE_URL : window.location.pathname;
+    window.history.replaceState(window.history.state, "", `${path}${window.location.search}${hash.size ? `#${hash}` : ""}`);
     setPreviewEventId(null);
-  };
+    if (fromZoom) onCloseDetail();
+    // Do not reselect or recenter the map when leaving at overview zoom.
+  }, [onCloseDetail]);
 
   useEffect(() => {
     eventsRef.current = events;
@@ -186,7 +190,11 @@ export function MissionMap({ events, selectedEvent, onSelect }) {
 
     const selectPoint = (event) => {
       const id = event.features?.[0]?.properties?.id;
-      if (id) onSelectRef.current(id);
+      if (!id) return;
+      if (hasMissionMap(id)) {
+        closePopup();
+        openMissionMapUrl(missionMapLink(id, `${import.meta.env.BASE_URL}${window.location.search}`));
+      } else onSelectRef.current(id);
     };
 
     const loadTimeout = window.setTimeout(() => setMapState("error"), 15_000);
@@ -203,8 +211,8 @@ export function MissionMap({ events, selectedEvent, onSelect }) {
       ["mission-points", "mission-selected"].forEach((layer) => {
         map.on("mouseenter", layer, openPopup);
         map.on("mouseleave", layer, closePopup);
-        map.on("click", layer, selectPoint);
       });
+      map.on("click", ["mission-selected", "mission-points"], selectPoint);
 
       const selected = selectedRef.current;
       if (typeof selected?.lat === "number" && typeof selected?.lng === "number") {
@@ -263,7 +271,7 @@ export function MissionMap({ events, selectedEvent, onSelect }) {
 
   return (
     <div className="mission-map">
-      {previewEventId && readyMap && selectedEvent?.id === previewEventId ? <MissionRoutePreview key={previewEventId} map={readyMap} event={selectedEvent} onClose={closeMissionMap} /> : null}
+      {previewEventId && readyMap && selectedEvent?.id === previewEventId ? <MissionRoutePreview key={previewEventId} map={readyMap} event={selectedEvent} onClose={() => closeMissionMap()} onZoomExit={closeMissionMap} /> : null}
       <div className="mission-map__canvas" ref={containerRef} />
       {mapState !== "ready" ? (
         <div className={`map-state map-state--${mapState}`} role={mapState === "loading" ? "status" : "alert"}>

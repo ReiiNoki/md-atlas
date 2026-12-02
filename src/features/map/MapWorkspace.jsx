@@ -33,6 +33,7 @@ export function MapWorkspace({
           events={events}
           selectedEvent={selectedEvent}
           onSelect={onSelect}
+          onCloseDetail={onCloseDetail}
         />
       </Suspense>
 

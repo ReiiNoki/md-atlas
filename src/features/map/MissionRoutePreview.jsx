@@ -18,9 +18,10 @@ const labels = {
 const PORTAL_LAYER = "preview-selected-portals";
 const PATH_LAYER = "preview-paths";
 const SELECTABLE_LAYERS = [PORTAL_LAYER, PATH_LAYER];
+const MISSION_MAP_FIT = { missionMapFit: true };
 const pointName = (title, fallback) => typeof title === "string" && title.trim() ? title.trim() : fallback;
 
-export function MissionRoutePreview({ map, event, onClose }) {
+export function MissionRoutePreview({ map, event, onClose, onZoomExit }) {
   const { language } = useLanguage();
   const text = labels[language];
   const { id: eventId, detailPath } = event;
@@ -42,6 +43,14 @@ export function MissionRoutePreview({ map, event, onClose }) {
     const activityVisibility = [];
     let alive = true, clickFeature, hoverPortal, updateZoom, frame, portalPopup, activePoint;
     let hoveringPortal = false;
+    let zoomStart = map.getZoom();
+    const startZoom = () => { zoomStart = map.getZoom(); };
+    const endZoom = (e) => {
+      const zoom = map.getZoom();
+      if (!e.missionMapFit && zoom <= ROUTE_MIN_ZOOM - 1 && zoom < zoomStart) onZoomExit(true);
+    };
+    map.on("zoomstart", startZoom);
+    map.on("zoomend", endZoom);
     const clearPortal = () => {
       portalPopup?.remove();
       activePoint = null;
@@ -117,7 +126,7 @@ export function MissionRoutePreview({ map, event, onClose }) {
               if (panel.current?.contains(document.activeElement)) panel.current.querySelector(".mission-route-preview__toggle")?.focus();
               setCollapsed(true);
             }
-            map.fitBounds(missionBounds([mission]), { padding: padding(), maxZoom: 15.5, duration: 500 });
+            map.fitBounds(missionBounds([mission]), { padding: padding(), maxZoom: 15.5, duration: 500 }, MISSION_MAP_FIT);
           }
         };
         const renderBadge = (element, mission, icon) => {
@@ -159,7 +168,7 @@ export function MissionRoutePreview({ map, event, onClose }) {
         map.on("mousemove", PORTAL_LAYER, hoverPortal);
         map.on("mouseleave", PORTAL_LAYER, clearPortal);
         map.on("click", SELECTABLE_LAYERS, clickFeature);
-        const fit = () => { choose(""); map.fitBounds(missionBounds(missions), { padding: padding(), maxZoom: 12.5, duration: 600 }); };
+        const fit = () => { choose(""); map.fitBounds(missionBounds(missions), { padding: padding(), maxZoom: 12.5, duration: 600 }, MISSION_MAP_FIT); };
         actions.current = { fit, choose, toggle: (visible) => {
           if (!visible) clearPortal();
           for (const layer of SELECTABLE_LAYERS) map.setLayoutProperty(layer, "visibility", visible ? "visible" : "none");
@@ -182,6 +191,8 @@ export function MissionRoutePreview({ map, event, onClose }) {
     void load();
     return () => {
       alive = false; controller.abort(); cancelAnimationFrame(frame); actions.current = null;
+      map.off("zoomstart", startZoom);
+      map.off("zoomend", endZoom);
       if (updateZoom) map.off("zoom", updateZoom);
       if (clickFeature) map.off("click", SELECTABLE_LAYERS, clickFeature);
       if (hoverPortal) {
@@ -196,7 +207,7 @@ export function MissionRoutePreview({ map, event, onClose }) {
         for (const id of ["preview-portals", "preview-routes"]) if (map.getSource(id)) map.removeSource(id);
       }
     };
-  }, [map, eventId, detailPath, config, language, text.icon, text.unnamedPoint, attempt]);
+  }, [map, eventId, detailPath, config, language, text.icon, text.unnamedPoint, attempt, onZoomExit]);
 
   const select = (id) => { actions.current?.choose(id, true); if (!id) actions.current?.fit(); };
   return <section ref={panel} className="mission-route-preview" aria-label={heading} data-event-id={eventId} data-paths-shown={shown} data-selected-mission={selected?.id ?? ""}>

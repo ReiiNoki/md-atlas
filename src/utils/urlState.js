@@ -69,6 +69,13 @@ export function parseUrlState({ pathname = BASE_PATH, search = "", hash = "" } =
   };
 }
 
+export function openMissionMapUrl(href) {
+  const state = { mdAtlasView: "map" };
+  window.history.pushState(state, "", href);
+  // pushState does not notify the existing route and map listeners.
+  window.dispatchEvent(new PopStateEvent("popstate", { state }));
+}
+
 /** Generate canonical mounted paths and omit default filter parameters. */
 export function serializeUrlState({ view = "map", filters = INITIAL_FILTERS, event = null } = {}) {
   const params = new URLSearchParams();
