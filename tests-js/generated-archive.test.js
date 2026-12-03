@@ -6,8 +6,9 @@ import { expandAnalytics, filterEvents, INITIAL_FILTERS } from "../src/domain/ar
 const publicRoot = new URL("../public/", import.meta.url);
 const archive = JSON.parse(await readFile(new URL("data/archive.json", publicRoot), "utf8"));
 const analyticsPayload = JSON.parse(
-  await readFile(new URL("data/analytics.json", publicRoot), "utf8"),
+  await readFile(new URL("data/analytics-v2.json", publicRoot), "utf8"),
 );
+const legacyAnalytics = JSON.parse(await readFile(new URL("data/analytics.json", publicRoot), "utf8"));
 const searchIndex = JSON.parse(
   await readFile(new URL("data/search-index.json", publicRoot), "utf8"),
 );
@@ -24,9 +25,11 @@ test("generated archive metadata matches event summaries", () => {
   assert.ok(archive.meta.yearRange.min <= archive.meta.yearRange.max);
 });
 
-test("compact analytics expands to the advertised mission count", () => {
+test("compact analytics carries only event IDs and missions and matches the archive", () => {
   const analytics = expandAnalytics(analyticsPayload);
-  assert.equal(analytics.events.length, archive.meta.eventCount);
+  assert.deepEqual(analyticsPayload.eventFields, ["id", "missions"]);
+  assert.deepEqual(analytics.events.map(({ id }) => id), archive.events.map(({ id }) => id));
+  assert.ok(analytics.events.every((event) => Object.keys(event).length === 2));
   assert.equal(
     analytics.events.reduce((total, event) => total + event.missions.length, 0),
     archive.meta.missionCount,
@@ -35,6 +38,22 @@ test("compact analytics expands to the advertised mission count", () => {
   assert.ok(firstMissionEvent);
   assert.equal(typeof firstMissionEvent.missions[0].title, "string");
   assert.equal("authorFaction" in firstMissionEvent.missions[0], true);
+});
+
+test("old URL still serves legacy rows with the same 15,000+ mission records as the compact URL", () => {
+  assert.deepEqual(legacyAnalytics.eventFields,
+    ["id", "year", "city", "country", "countryCode", "region", "missionDayType", "missionCount", "missions"]);
+  assert.deepEqual(legacyAnalytics.missionFields, analyticsPayload.missionFields);
+  assert.deepEqual(legacyAnalytics.events.map(([id, , , , , , , , missions]) => [id, missions]), analyticsPayload.events);
+  assert.throws(() => expandAnalytics(legacyAnalytics), /Invalid analytics payload/);
+});
+
+test("compact analytics rejects malformed rows", () => {
+  const [id, missions] = analyticsPayload.events.find(([, rows]) => rows.length);
+  const single = { ...analyticsPayload, events: [[id, missions]] };
+  assert.throws(() => expandAnalytics({ ...single, events: [[id, missions], [id, missions]] }), /event row/);
+  assert.throws(() => expandAnalytics({ ...single, missionFields: [...single.missionFields].reverse() }), /Invalid analytics payload/);
+  assert.throws(() => expandAnalytics({ ...single, events: [[id, [["truncated"]]]] }), /mission row/);
 });
 
 test("every event has its published detail file without depending on maintenance tools", async () => {

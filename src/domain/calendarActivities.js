@@ -1,4 +1,4 @@
-import { matchesQuery } from "./archive.js";
+import { createQueryMatcher } from "./archive.js";
 import { normalizeCountryCode } from "./geography/locations.js";
 
 const SITE_ROLES = new Set([
@@ -45,6 +45,7 @@ export function filterXmAnomalies(records, filters, query = filters.query) {
   // Anomalies. A selected value must not leak unrelated calendar entries.
   if (filters.missionDayType !== "all" || (filters.eventTag ?? "all") !== "all") return [];
 
+  const matches = createQueryMatcher(query);
   return records.filter((event) => {
     if (filters.year !== "all" && String(event.year) !== filters.year) return false;
     if (filters.region !== "all" && event.region !== filters.region) return false;
@@ -53,7 +54,7 @@ export function filterXmAnomalies(records, filters, query = filters.query) {
       normalizeCountryCode(event.countryCode, event.country) !== filters.country
     ) return false;
     if (filters.status !== "all" && event.status !== filters.status) return false;
-    return matchesQuery(event, query, event.series);
+    return matches(event, event.series);
   });
 }
 

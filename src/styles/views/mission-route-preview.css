@@ -1,6 +1,7 @@
 @layer views {
   .mission-route-preview { position: absolute; top: 20px; left: 20px; z-index: 700; display: grid; grid-template-rows: auto minmax(0, 1fr); width: max-content; max-width: calc(100% - 120px); max-height: calc(100% - 55px); }
-  .intel-workspace--map:has(> .mission-map > .mission-route-preview) .map-control-dock { right: 20px; }
+  .mission-map-panel > :is(.view-loading, .empty-state) { position: absolute; z-index: 700; top: 20px; left: 20px; max-width: calc(100% - 100px); }
+  .map-workspace:has(> .mission-map .mission-route-preview) .map-control-dock { right: 20px; }
   .mission-map-entry { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 0 12px; min-height: 44px; text-decoration: none; }
   .mission-route-preview > .selection-strip { position: static; max-width: 100%; }
   .mission-route-preview > .selection-strip button { min-height: 28px; padding: 0; border: 0; color: inherit; background: transparent; }
@@ -34,7 +35,7 @@
   .mission-map:has(.mission-route-preview) ~ .map-activity-button,
   .mission-map:has(.mission-route-preview) ~ .detail-panel { display: none; }
   @media (max-width: 760px) {
-    .intel-workspace--map:has(> .mission-map > .mission-route-preview) .map-control-dock { right: 10px; }
+    .map-workspace:has(> .mission-map .mission-route-preview) .map-control-dock { right: 10px; }
     .mission-route-preview { top: 16px; left: 16px; width: calc(100% - 88px); max-width: none; max-height: 46%; }
     .mission-route-preview__body { padding: 8px 10px; font-size: 11px; }
     .mission-route-preview p { margin: 5px 0; }

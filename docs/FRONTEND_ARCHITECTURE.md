@@ -44,7 +44,7 @@ src/styles/                       保留现有样式分组与 class 名
 | 语言 | LanguageProvider | 原有跨视图及 localStorage 行为不变 |
 | 日历/统计 chunk 重试 epoch | 对应 Screen | 轻量 owner 保留；重试重新调用 loader |
 
-轻量 Screen 保持挂载，**不代表保留所有视图 DOM**：非活动视图返回 null，地图 workspace、档案列表、日历/数据实现仍卸载。日历导航不是为保留状态而提前加载到初始包。分页和 feed 使用版本标记接收应用层重置命令，不用 effect 先显示旧状态再更新。
+轻量 Screen 保持挂载，**不代表保留所有视图 DOM**：切换到别的视图时，地图 workspace、档案列表、日历/数据实现仍卸载。MapLibre 原生样式跟随地图实现懒加载。地图等待首次搜索索引、请求失败或正在重试时不卸载：保留画布、相机和上一次完整结果，临时禁止旧地图结果交互，且不显示不完整的结果计数；直接打开带查询的地图时，在索引就绪前不显示活动结果。分页和 feed 使用版本标记接收应用层重置命令，不用 effect 先显示旧状态再更新。
 
 ## 静态数据流
 
@@ -52,7 +52,7 @@ src/styles/                       保留现有样式分组与 class 名
 - `useSearchIndex(enabled)`：非空搜索首次启用。
 - `useOfficialMissions(enabled)`：仅档案页启用，补充正文/索引并行，验证后原子发布。
 - `useXmAnomalies(enabled)`：仅日历页启用，严格标准化。
-- `useAnalytics(enabled)`：仅数据页启用，展开紧凑元组。
+- `useAnalytics(enabled)`：仅数据页启用，展开紧凑元组。统计聚合不依赖界面语言；语言切换只更新展示层，环形图扇区偏移在一次遍历中累计。
 - 各 hook 返回 `{ data, status, error, retry }`，使用 BASE_URL、HTTP 状态检查、AbortController 和当前请求保护。禁用不清除成功数据；重新启用未完成/失败请求可恢复 loading。StrictMode 清理后的旧响应不能发布。
 
 详情 store 按 ID 保留不可变 snapshot；同 ID 在途请求复用，通知只发给该 ID 的订阅者。消费者离开后仅当最后一个使用者离开才取消未完成请求；成功数据不会清除。控制器身份检查丢弃迟到结果，响应 ID 必须匹配；明确 retry 或关闭再打开失败详情都会重试，保持旧行为。Provider 的 value 始终是同一个 store，不因某活动加载而广播更新整个应用。
@@ -82,6 +82,7 @@ npm run test:browser:workers
 - React JSX 测试：现有 Vite 工具链在测试进程中编译实际组件，验证边界方法与渲染输出；测试-only 的 ReactDOM server renderer 不属于网站 SSR，也不进入生产包。CSS token/样式约束仍读取样式文件。
 - 生产/开发/Workers Chromium smoke：四视图、三语言、桌面/移动、深链接、历史、失败重试、共享缓存、UI 状态生命周期和真实 map/archive/root 错误边界。
 - lifecycle Chromium：真实 hooks + StrictMode + 人工完成的 fetch，覆盖请求启用/取消/迟到响应/失败/重试、补充档案原子发布、数据标准化及详情多消费者。fixture 只由本地测试服务器提供，不读取真实业务数据，不进入生产入口。
+- 两套浏览器检查共用 `scripts/browser-session.mjs` 管理独立 Chromium 进程、CDP 连接、超时和清理；断言、页面 fixture 和各自的测试服务器仍由对应脚本负责。
 
 记录与构建体积比较见 [重构基线](FRONTEND_DECOUPLING_BASELINE.md)。不把拆文件、构建速度或 chunk 变小作为用户访问性能提升证据。
 

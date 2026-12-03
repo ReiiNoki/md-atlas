@@ -12,8 +12,10 @@ export function AnalyticsScreen({ active, request, events, onSelect }) {
   const analyticsEvents = useMemo(() => {
     if (!request.data?.events) return [];
     const visible = new Map(events.map((event) => [event.id, event]));
-    return request.data.events.filter((event) => visible.has(event.id))
-      .map((event) => ({ ...visible.get(event.id), ...event }));
+    return request.data.events.flatMap(({ id, missions }) => {
+      const summary = visible.get(id);
+      return summary ? [{ ...summary, missions }] : [];
+    });
   }, [request.data, events]);
   if (!active) return null;
   if (request.status !== "ready") return (

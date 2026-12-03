@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useMemo, useState } from "react";
 import { ListFilter } from "lucide-react";
 import { useLanguage } from "../../i18n.jsx";
 import { MapSelectionSummary } from "./MapSelectionSummary.jsx";
@@ -10,23 +10,38 @@ const MissionMap = lazy(() =>
   import("./MissionMap").then((module) => ({ default: module.MissionMap })),
 );
 
+const EMPTY_RESULTS = { events: [], selectedEvent: null, missionMapId: null, detailOpen: false };
+const ignoreInteraction = () => {};
+
 export function MapWorkspace({
-  events,
-  selectedEvent,
+  events: nextEvents,
+  selectedEvent: nextSelection,
   onSelect,
-  missionMapId,
+  missionMapId: nextMissionMapId,
   onExitMissionMap,
-  feedEvents,
+  searchBlocked,
   feedRegion,
   onFeedRegionChange,
   onOpenArchive,
   feedOpen,
   onOpenFeed,
   onCloseFeed,
-  detailOpen,
+  detailOpen: nextDetailOpen,
   onCloseDetail,
 }) {
   const { t } = useLanguage();
+  const next = useMemo(() => ({ events: nextEvents, selectedEvent: nextSelection,
+    missionMapId: nextMissionMapId, detailOpen: nextDetailOpen }),
+  [nextEvents, nextSelection, nextMissionMapId, nextDetailOpen]);
+  const [lastReady, setLastReady] = useState(EMPTY_RESULTS);
+  // Keep a consistent presentation while summaries alone cannot match the
+  // query. A deep link pending on its first index starts with no results.
+  if (!searchBlocked && lastReady !== next) setLastReady(next);
+  const { events, selectedEvent, missionMapId, detailOpen } = searchBlocked ? lastReady : next;
+  const feedEvents = useMemo(
+    () => events.filter((event) => feedRegion === "all" || event.region === feedRegion),
+    [events, feedRegion],
+  );
 
   return (
     <>
@@ -36,8 +51,8 @@ export function MapWorkspace({
           selectedEvent={selectedEvent}
           onSelect={onSelect}
           missionMapId={missionMapId}
-          onExitMissionMap={onExitMissionMap}
-          onCloseDetail={onCloseDetail}
+          onExitMissionMap={searchBlocked ? ignoreInteraction : onExitMissionMap}
+          onCloseDetail={searchBlocked ? ignoreInteraction : onCloseDetail}
         />
       </Suspense>
 
@@ -74,7 +89,7 @@ export function MapWorkspace({
       <EventDetail
         event={selectedEvent}
         open={detailOpen}
-        onClose={onCloseDetail}
+        onClose={searchBlocked ? ignoreInteraction : onCloseDetail}
         compact
       />
     </>

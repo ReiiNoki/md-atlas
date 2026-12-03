@@ -18,19 +18,10 @@
     --color-blue: #72a9df;
 
     /* Compatibility aliases used by the map and deferred views. */
-    --black: var(--color-page);
-    --panel: var(--color-surface);
-    --panel-solid: var(--color-surface);
     --cyan: var(--color-cyan);
-    --cyan-muted: #79cbd0;
-    --cyan-dim: #3d747b;
     --amber: var(--color-amber);
     --green: var(--color-green);
     --resistance: var(--color-blue);
-    --red: var(--color-red);
-    --text: var(--color-text);
-    --muted: var(--color-text-muted);
-    --line: var(--color-divider);
 
     --font-body: "IBM Plex Sans", system-ui, sans-serif;
     --font-heading: "Rajdhani", var(--font-body);

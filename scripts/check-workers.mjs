@@ -30,7 +30,7 @@ try {
   await asset(`${BASE_PATH}?from=local-test&lang=en`, "dist/index.html", /text\/html/);
   checks.push("root query loads directly without a prefix or redirect");
   const eventFile = (await readdir(join(root, "public/data/events"))).find((name) => name.endsWith(".json"));
-  for (const file of ["data/archive.json", "data/analytics.json", `data/events/${eventFile}`]) {
+  for (const file of ["data/archive.json", "data/analytics.json", "data/analytics-v2.json", `data/events/${eventFile}`]) {
     const response = await asset(BASE_PATH + file, "public/" + file, /application\/json/);
     const age = file.startsWith("data/events/") ? 3600 : 300;
     assert.equal(response.headers.get("Cache-Control"), `public, max-age=${age}, must-revalidate`);

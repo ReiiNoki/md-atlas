@@ -16,20 +16,21 @@ import { StatusBadge } from "./StatusBadge";
 import { useLanguage } from "../i18n.jsx";
 import { eventMapLocation, eventMapTitle } from "../utils/eventMapLabel";
 import { eventActivityType } from "../domain/activityTypes";
+import { validCoordinates } from "../domain/geography/mapCenter.js";
 import { hasMissionMap, missionMapLink, missionMapEntryLabel } from "../domain/missionMaps.js";
+import { openMissionMapUrl } from "../utils/urlState.js";
+
+function openMissionMap(event) {
+  // Keep the link's native new-tab behavior and ordinary deep-link URL.
+  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  openMissionMapUrl(event.currentTarget.href);
+}
 
 const formatCoordinate = (value, positive, negative, fallback) => {
   if (typeof value !== "number") return fallback;
   return `${Math.abs(value).toFixed(2)}° ${value >= 0 ? positive : negative}`;
 };
-
-const hasCoordinates = (event) =>
-  typeof event.lat === "number" &&
-  Number.isFinite(event.lat) &&
-  Math.abs(event.lat) <= 90 &&
-  typeof event.lng === "number" &&
-  Number.isFinite(event.lng) &&
-  Math.abs(event.lng) <= 180;
 
 export function EventDetail({
   event,
@@ -76,7 +77,7 @@ export function EventDetail({
 
   if (!event) return null;
   const missions = event.missions ?? [];
-  const coordinatesAvailable = hasCoordinates(event);
+  const coordinatesAvailable = validCoordinates(event.lng, event.lat);
   const mapTitle = eventMapTitle(event);
   const mixedTitle = /\p{Script=Han}/u.test(mapTitle) && /[A-Za-z]/.test(mapTitle);
 
@@ -148,10 +149,8 @@ export function EventDetail({
       </div>
 
       <div className="detail-panel__body" key={event.id}>
-      {hasMissionMap(event.id) ? <a className="command-button mission-map-entry" data-mission-map-entry href={missionMapLink(event.id, import.meta.env.BASE_URL)}><Route size={16} />{missionMapEntryLabel(language)}</a> : null}
+      {hasMissionMap(event.id) ? <a className="command-button mission-map-entry" data-mission-map-entry href={missionMapLink(event.id, import.meta.env.BASE_URL)} onClick={openMissionMap}><Route size={16} />{missionMapEntryLabel(language)}</a> : null}
       <div className="detail-art">
-        <span className="detail-art__axis detail-art__axis--x" />
-        <span className="detail-art__axis detail-art__axis--y" />
         <MissionImage event={event} eager={open} retryable placeholderVariant="detail" />
         {event.picture ? (
           <a
@@ -163,7 +162,6 @@ export function EventDetail({
             {t("viewOriginalImage")}
           </a>
         ) : null}
-        <span className="detail-art__coordinate">SIG // {event.countryCode ?? "XX"}</span>
       </div>
 
       <dl className="event-facts">

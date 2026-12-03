@@ -7,6 +7,9 @@
 /data/analytics.json
   Cache-Control: public, max-age=300, must-revalidate
 
+/data/analytics-v2.json
+  Cache-Control: public, max-age=300, must-revalidate
+
 /data/events/*
   Cache-Control: public, max-age=3600, must-revalidate
 

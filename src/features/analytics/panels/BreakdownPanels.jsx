@@ -1,64 +1,21 @@
+import { useMemo } from "react";
 import { Globe2 } from "lucide-react";
 import { formatLocalizedNumber } from "../../../i18n/formatters.js";
 import { BreakdownDonut } from "./BreakdownDonut";
 import { compactNumber } from "../../../domain/statistics";
 import { displayCountryName } from "../../../domain/geography/locations";
 
-function buildBreakdownItems(stats, t, language) {
-  const years = stats.years.map((year) => ({
-    id: String(year.year ?? "unknown"),
-    label: String(year.label),
-    missions: year.missions,
-    events: year.events,
-    completions: year.completions,
-  }));
-  const leadingCountries = stats.allCountries.slice(0, 10).map((country) => ({
-    id: country.code || country.country,
-    label: displayCountryName(country.code, country.country, language),
-    missions: country.missions,
-    events: country.events,
-    completions: country.completions,
-  }));
-  const remainingCountries = stats.allCountries.slice(10);
-  const countries = remainingCountries.length
-    ? [
-        ...leadingCountries,
-        {
-          id: "other-countries",
-          label: t("otherCountries"),
-          missions: remainingCountries.reduce(
-            (total, country) => total + country.missions,
-            0,
-          ),
-          events: remainingCountries.reduce(
-            (total, country) => total + country.events,
-            0,
-          ),
-          completions: remainingCountries.reduce(
-            (total, country) => total + country.completions,
-            0,
-          ),
-          color: "#687a83",
-        },
-      ]
-    : leadingCountries;
-  const regions = stats.regions.map((region, index) => ({
-    id: region.region,
-    label: region.region,
-    missions: region.missions,
-    events: region.events,
-    completions: region.completions,
-    color: ["#42d6df", "#72a9df", "#f2c14e"][index],
-  }));
-  return { years, countries, regions };
-}
+const REGION_COLORS = ["#42d6df", "#72a9df", "#f2c14e"];
 
 export function BreakdownPanels({ stats, language, t }) {
-  const items = buildBreakdownItems(stats, t, language);
+  const topCountries = stats.countries.slice(0, 10);
+  const regions = useMemo(() => stats.regions.map((region, index) => ({
+    ...region, id: region.region, label: region.region, color: REGION_COLORS[index],
+  })), [stats.regions]);
   const maxYearMissions = Math.max(1, ...stats.years.map((year) => year.missions));
   const maxCountryMissions = Math.max(
     1,
-    ...stats.countries.map((country) => country.missions),
+    ...topCountries.map((country) => country.missions),
   );
   const maxSetCount = Math.max(1, ...stats.setSizes.map((set) => set.count));
 
@@ -75,8 +32,8 @@ export function BreakdownPanels({ stats, language, t }) {
           </header>
           <div className="data-year-chart">
             {stats.years.map((year) => (
-              <div className="data-year-row" key={year.year}>
-                <time>{year.label}</time>
+              <div className="data-year-row" key={year.year ?? "unknown"}>
+                <time>{year.year ?? t("unknownYear")}</time>
                 <div className="data-track">
                   <i style={{ width: `${(year.missions / maxYearMissions) * 100}%` }} />
                 </div>
@@ -96,7 +53,7 @@ export function BreakdownPanels({ stats, language, t }) {
             <Globe2 size={18} strokeWidth={1.2} />
           </header>
           <div className="data-country-list">
-            {stats.countries.map((country, index) => (
+            {topCountries.map((country, index) => (
               <div className="data-country-row" key={country.country}>
                 <b>{String(index + 1).padStart(2, "0")}</b>
                 <span>
@@ -127,7 +84,7 @@ export function BreakdownPanels({ stats, language, t }) {
             <small>{t("currentFilterScope")}</small>
           </header>
           <BreakdownDonut
-            items={items.regions}
+            items={regions}
             total={stats.missionCount}
             label={t("regionMissionDistribution")}
             language={language}

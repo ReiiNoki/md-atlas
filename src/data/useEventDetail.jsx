@@ -24,5 +24,6 @@ export function useEventDetail(event, enabled = true) {
     return store.acquire({ id, detailPath });
   }, [store, id, detailPath]);
   const retry = useCallback(() => store.retry(event), [store, event]);
-  return { data: entry.data, status: entry.status, error: entry.error, retry };
+  const refresh = useCallback(() => store.refresh(event), [store, event]);
+  return { data: entry.data, status: entry.status, error: entry.error, retry, refresh };
 }

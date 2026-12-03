@@ -1,7 +1,20 @@
 import catalog from "./mission-map-catalog.json" with { type: "json" };
+import { generatedMissionMapAsset } from "./missionMapPaths.js";
 
-export const MISSION_MAPS = catalog;
-export const hasMissionMap = (id) => Object.hasOwn(MISSION_MAPS, id);
+const generatedIds = new Set(catalog.generated);
+const { custom } = catalog;
+
+export const hasMissionMap = (id) => generatedIds.has(id) || Object.hasOwn(custom, id);
+
+export function getMissionMap(id) {
+  if (Object.hasOwn(custom, id)) return custom[id];
+  if (!generatedIds.has(id)) return undefined;
+  return {
+    asset: generatedMissionMapAsset(id),
+    geometry: "recorded-steps",
+    sources: [{ label: "Bannergress", url: `https://bannergress.com/banner/${encodeURIComponent(id)}` }],
+  };
+}
 export function missionMapLink(id, base = "/", search = "") {
   return `${base}map/${encodeURIComponent(id)}${search}`;
 }

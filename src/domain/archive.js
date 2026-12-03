@@ -12,10 +12,10 @@ export const INITIAL_FILTERS = {
   status: "all",
 };
 
-export function matchesQuery(event, query, indexedText = event.searchText) {
+export function createQueryMatcher(query) {
   const normalized = query.trim().toLocaleLowerCase();
-  if (!normalized) return true;
-  return [
+  if (!normalized) return () => true;
+  return (event, indexedText = event.searchText) => [
     ...citySearchAliases(event.countryCode, event.city),
     ...countrySearchAliases(event.countryCode, event.country),
     event.title,
@@ -28,12 +28,17 @@ export function matchesQuery(event, query, indexedText = event.searchText) {
     .includes(normalized);
 }
 
+export function matchesQuery(event, query, indexedText) {
+  return createQueryMatcher(query)(event, indexedText);
+}
+
 export function filterEvents(
   events,
   filters,
   deferredQuery = filters.query,
   searchIndex = null,
 ) {
+  const matches = createQueryMatcher(deferredQuery);
   return events.filter((event) => {
     if (filters.year !== "all" && String(event.year) !== filters.year) return false;
     if (filters.region !== "all" && event.region !== filters.region) return false;
@@ -47,7 +52,7 @@ export function filterEvents(
     ) return false;
     if ((filters.eventTag ?? "all") !== "all" && !knownEventTags(event).includes(filters.eventTag)) return false;
     if (filters.status !== "all" && event.status !== filters.status) return false;
-    return matchesQuery(event, deferredQuery, searchIndex?.[event.id] ?? event.searchText);
+    return matches(event, searchIndex?.[event.id] ?? event.searchText);
   });
 }
 
@@ -81,47 +86,28 @@ export function countEventsByCountry(events) {
   );
 }
 
-export function expandAnalytics(data) {
-  if (!Array.isArray(data?.events)) throw new TypeError("Invalid analytics payload");
-  return {
-    events: data.events.map(
-      ([id, year, city, country, countryCode, region, missionDayType, missionCount, missions]) => ({
-        id,
-        year,
-        city,
-        country,
-        countryCode,
-        region,
-        missionDayType,
-        missionCount,
-        missions: (missions ?? []).map(
-          ([
-            missionId,
-            title,
-            author,
-            authorFaction,
-            rating,
-            completions,
-            distanceMeters,
-            timeMilliseconds,
-            offline,
-          ]) => ({
-            id: missionId,
-            title,
-            author,
-            authorFaction,
-            rating,
-            completions,
-            distanceMeters,
-            timeMilliseconds,
-            offline,
-          }),
-        ),
-      }),
-    ),
-  };
-}
+const ANALYTICS_MISSION_FIELDS = ["id", "title", "author", "authorFaction", "rating",
+  "completions", "distanceMeters", "timeMilliseconds", "offline"];
 
-export function isFiniteCoordinate(value, limit) {
-  return typeof value === "number" && Number.isFinite(value) && Math.abs(value) <= limit;
+export function expandAnalytics(data) {
+  if (!Array.isArray(data?.events) || !Array.isArray(data.eventFields) ||
+      data.eventFields.length !== 2 || data.eventFields[0] !== "id" || data.eventFields[1] !== "missions" ||
+      !Array.isArray(data.missionFields) || data.missionFields.length !== ANALYTICS_MISSION_FIELDS.length ||
+      !ANALYTICS_MISSION_FIELDS.every((field, index) => field === data.missionFields[index])) {
+    throw new TypeError("Invalid analytics payload");
+  }
+  const seen = new Set();
+  const events = data.events.map((row) => {
+    if (!Array.isArray(row) || row.length !== 2 || typeof row[0] !== "string" ||
+        !row[0] || seen.has(row[0]) || !Array.isArray(row[1])) throw new TypeError("Invalid analytics event row");
+    const [id, missionRows] = row;
+    seen.add(id);
+    const missions = missionRows.map((mission) => {
+      if (!Array.isArray(mission) || mission.length !== ANALYTICS_MISSION_FIELDS.length) throw new TypeError("Invalid analytics mission row");
+      const [id, title, author, authorFaction, rating, completions, distanceMeters, timeMilliseconds, offline] = mission;
+      return { id, title, author, authorFaction, rating, completions, distanceMeters, timeMilliseconds, offline };
+    });
+    return { id, missions };
+  });
+  return { events };
 }

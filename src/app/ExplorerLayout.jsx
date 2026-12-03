@@ -5,7 +5,6 @@ import { ArchiveStatusBar } from "../components/ArchiveStatusBar";
 import { FilterConsole } from "../components/FilterConsole";
 import { ViewLoading } from "../shared/ui/ViewLoading";
 import { activeFilterEntries } from "../domain/filters";
-import { openMissionMapUrl } from "../utils/urlState.js";
 import { useLanguage } from "../i18n.jsx";
 
 function FilterOverlay({ onClose, ...props }) {
@@ -35,15 +34,8 @@ export function ExplorerLayout({ view, filters, years, countries, resultCount, p
     if (entries.length === 1) trigger.current?.focus();
   };
   const resetFromBar = () => { onResetFilters(); trigger.current?.focus(); };
-  const followMissionMap = (event) => {
-    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    const link = event.target.closest?.("a[data-mission-map-entry]");
-    if (!link || link.target || link.origin !== window.location.origin) return;
-    event.preventDefault();
-    openMissionMapUrl(link.href);
-  };
   return (
-    <div className={`intel-shell intel-shell--${view}`} onClick={followMissionMap}>
+    <div className={`intel-shell intel-shell--${view}`}>
       <TopBar activeView={view} onViewChange={onChangeView} filters={filters}
         onFilterChange={onUpdateFilter} filtersOpen={open}
         onToggleFilters={() => setConsoleState({ version: navigationVersion, open: !open })}

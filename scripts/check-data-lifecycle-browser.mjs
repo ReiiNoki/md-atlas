@@ -1,26 +1,18 @@
 // Local-only integration test; no real data fetch, backend, dependency or deployment.
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
-import { existsSync } from "node:fs";
-import { mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createServer } from "vite";
 import react from "@vitejs/plugin-react";
+import { createBrowserSession, sleep } from "./browser-session.mjs";
 import { BASE_PATH } from "../site.config.js";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
-const chromePath = process.env.CHROME_PATH || [
-  "C:/Program Files/Google/Chrome/Application/chrome.exe",
-  "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
-  "/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser",
-  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-].find(existsSync);
-assert.ok(chromePath, "Set CHROME_PATH to Chrome/Chromium");
-assert.equal(typeof WebSocket, "function", "Node 22+ required");
 const artifacts = await mkdtemp(join(tmpdir(), "md-atlas-lifecycle-"));
-const profile = join(artifacts, "profile");
+const browser = createBrowserSession(join(artifacts, "profile"), { timeout: 20_000, interval: 50 });
+const { send, evaluate, waitFor: wait, errors, consoleMessages } = browser;
 const server = await createServer({
   root, configFile: false, base: BASE_PATH, appType: "custom", logLevel: "silent",
   server: { host: "127.0.0.1", port: 0 },
@@ -34,40 +26,6 @@ const server = await createServer({
     });
   } }],
 });
-await server.listen();
-const origin = `http://127.0.0.1:${server.httpServer.address().port}`;
-const chrome = spawn(chromePath, ["--headless=new", "--remote-debugging-port=0", "--no-first-run",
-  "--no-default-browser-check", "--disable-background-networking", `--user-data-dir=${profile}`, "about:blank"], { stdio: "ignore" });
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-let ws;
-let id = 0;
-const pending = new Map();
-const errors = [];
-const consoleMessages = [];
-let startupError;
-chrome.on("error", (error) => { startupError = error; });
-function send(method, params = {}) {
-  const key = ++id;
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => { pending.delete(key); reject(new Error(`CDP timeout: ${method}`)); }, 10000);
-    pending.set(key, { resolve, reject, timer });
-    ws.send(JSON.stringify({ id: key, method, params }));
-  });
-}
-async function evaluate(expression) {
-  const { result, exceptionDetails } = await send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true });
-  if (exceptionDetails) throw new Error(JSON.stringify(exceptionDetails));
-  return result.value;
-}
-async function wait(check, label) {
-  const deadline = Date.now() + 20000;
-  while (Date.now() < deadline) {
-    if (startupError) throw startupError;
-    if (await check()) return;
-    await sleep(50);
-  }
-  throw new Error(`Timed out: ${label}`);
-}
 const calls = () => evaluate("__lifecycle.calls()");
 const snapshot = (name = "dataset") => evaluate(`__lifecycle.snapshots[${JSON.stringify(name)}]`);
 const status = (value, name = "dataset") => wait(async () => (await snapshot(name))?.status === value, `${name}: ${value}`);
@@ -83,21 +41,9 @@ async function mount(type, expectedRequests = 1) {
   return { base, indices: await activeIndices(base) };
 }
 try {
-  await wait(() => existsSync(join(profile, "DevToolsActivePort")), "Chrome startup");
-  const port = (await readFile(join(profile, "DevToolsActivePort"), "utf8")).split(/\r?\n/)[0];
-  const page = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: "PUT" })).json();
-  ws = new WebSocket(page.webSocketDebuggerUrl);
-  await new Promise((resolve, reject) => { ws.addEventListener("open", resolve, { once: true }); ws.addEventListener("error", reject, { once: true }); });
-  ws.addEventListener("message", ({ data }) => {
-    const message = JSON.parse(data);
-    if (message.id) {
-      const task = pending.get(message.id);
-      if (!task) return;
-      clearTimeout(task.timer); pending.delete(message.id);
-      if (message.error) task.reject(new Error(message.error.message)); else task.resolve(message.result);
-    } else if (message.method === "Runtime.exceptionThrown") errors.push(message.params.exceptionDetails);
-    else if (message.method === "Runtime.consoleAPICalled") consoleMessages.push(message.params);
-  });
+  await server.listen();
+  const origin = `http://127.0.0.1:${server.httpServer.address().port}`;
+  await browser.open();
   await send("Page.enable"); await send("Runtime.enable");
   await send("Page.navigate", { url: `${origin}${BASE_PATH}__lifecycle` });
   await wait(() => evaluate("Boolean(window.__lifecycle?.mount && __lifecycle.snapshots.dataset)"), "fixture ready");
@@ -165,7 +111,11 @@ try {
   await complete(xm.indices[0], [{ id: "xm", type: "xm-anomaly", series: "Test", title: "XM Anomaly: Test", date: "2024-01-01", siteRole: "site", status: "completed" }]);
   await status("ready"); assert.equal((await snapshot()).data[0].year, 2024);
   const analytics = await mount("analytics");
-  await complete(analytics.indices[0], { events: [["md", 2024, "City", "Japan", "JP", "APAC", "md-standard", 0, []]] });
+  assert.equal((await calls())[analytics.indices[0]].path, `${BASE_PATH}data/analytics-v2.json`);
+  await complete(analytics.indices[0], {
+    eventFields: ["id", "missions"], events: [["md", []]],
+    missionFields: ["id", "title", "author", "authorFaction", "rating", "completions", "distanceMeters", "timeMilliseconds", "offline"],
+  });
   await status("ready"); assert.equal((await snapshot()).data.events[0].id, "md");
   const archive = await mount("archive");
   await complete(archive.indices[0], { events: [{ id: "md" }] }); await status("ready");
@@ -204,11 +154,14 @@ try {
   await writeFile(join(artifacts, "results.json"), JSON.stringify({ result: "pass", mockedRequests: await calls(), errors }, null, 2));
   console.log(`Data lifecycle checks passed. Artifacts: ${artifacts}`);
 } catch (error) {
-  await writeFile(join(artifacts, "errors.json"), JSON.stringify({ message: String(error), errors, consoleMessages, body: ws?.readyState === WebSocket.OPEN ? await evaluate('document.documentElement.outerHTML').catch(String) : '', calls: ws?.readyState === WebSocket.OPEN ? await calls().catch(() => []) : [] }, null, 2));
+  await writeFile(join(artifacts, "errors.json"), JSON.stringify({
+    message: String(error), errors, consoleMessages,
+    body: browser.connected() ? await evaluate("document.documentElement.outerHTML").catch(String) : "",
+    calls: browser.connected() ? await calls().catch(() => []) : [],
+  }, null, 2));
   console.error(`Data lifecycle checks failed. Artifacts: ${artifacts}`);
   throw error;
 } finally {
-  if (ws?.readyState === WebSocket.OPEN) { try { await send("Browser.close"); } catch { /* already closed */ } ws.close(); }
-  chrome.kill(); await server.close();
-  for (const task of pending.values()) { clearTimeout(task.timer); task.reject(new Error("Test closed")); }
+  try { await browser.close(); }
+  finally { await server.close(); }
 }

@@ -1,11 +1,11 @@
 @layer components {
   .detail-panel { position: relative; display: grid; min-width: 0; min-height: 0; grid-template-rows: auto minmax(0, 1fr); overflow: hidden; color: var(--color-text); background: var(--color-surface-raised); }
-  .intel-workspace--map > .detail-panel, .archive-layout > .detail-panel {
+  .map-workspace > .detail-panel, .archive-layout > .detail-panel {
     pointer-events: none; opacity: 0; transition: opacity 180ms ease, transform 180ms ease;
   }
-  .intel-workspace--map > .detail-panel.is-open, .archive-layout > .detail-panel.is-open { pointer-events: auto; opacity: 1; }
-  .intel-workspace--map > .detail-panel { position: absolute; top: 16px; right: 16px; z-index: 510; width: 400px; max-height: calc(100% - 32px); overflow: hidden; transform: translateX(20px); box-shadow: var(--shadow-panel); }
-  .intel-workspace--map > .detail-panel.is-open { transform: translateX(0); }
+  .map-workspace > .detail-panel.is-open, .archive-layout > .detail-panel.is-open { pointer-events: auto; opacity: 1; }
+  .map-workspace > .detail-panel { position: absolute; top: 16px; right: 16px; z-index: 510; width: 400px; max-height: calc(100% - 32px); overflow: hidden; transform: translateX(20px); box-shadow: var(--shadow-panel); }
+  .map-workspace > .detail-panel.is-open { transform: translateX(0); }
 
   .detail-panel__heading { position: relative; display: grid; min-width: 0; grid-template-columns: minmax(0, 1fr); align-items: start; padding: 20px 24px 16px; border-bottom: 1px solid var(--color-divider); background: var(--color-surface-raised); }
   .detail-panel__identity { min-width: 0; overflow-wrap: anywhere; }
@@ -43,7 +43,7 @@
     .detail-panel__heading .detail-actions { top: 46px; right: 12px; transform: none; }
     .detail-panel__heading h2 { font-size: 22px; }
     .detail-panel__body { padding: 16px 20px calc(24px + env(safe-area-inset-bottom, 0px)); }
-    .archive-layout > .detail-panel, .intel-workspace--map > .detail-panel { height: auto; max-height: none; }
+    .archive-layout > .detail-panel, .map-workspace > .detail-panel { height: auto; max-height: none; }
     .mission-list { padding-bottom: calc(32px + env(safe-area-inset-bottom, 0px)); }
     .mission-row { min-height: 64px; grid-template-columns: 30px minmax(0, 1fr) 58px; }
   }

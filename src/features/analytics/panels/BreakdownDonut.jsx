@@ -1,31 +1,14 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { formatLocalizedNumber } from "../../../i18n/formatters.js";
 import {
-  BREAKDOWN_COLORS,
+  buildBreakdownSlices,
   compactNumber,
   formatPublisherShare,
 } from "../../../domain/statistics";
 
-function createBreakdownSlices(items, total) {
-  return items.map((item, index, allItems) => {
-    const percentage = total ? (item.missions / total) * 100 : 0;
-    const offset = allItems.slice(0, index).reduce(
-      (sum, candidate) => sum + (total ? (candidate.missions / total) * 100 : 0),
-      0,
-    );
-    return {
-      ...item,
-      color: item.color ?? BREAKDOWN_COLORS[index % BREAKDOWN_COLORS.length],
-      percentage,
-      dashPercentage: percentage > 0.5 ? percentage - 0.2 : percentage,
-      offset,
-    };
-  });
-}
-
 export function BreakdownDonut({ items, total, label, language, t }) {
   const [tooltip, setTooltip] = useState(null);
-  const slices = createBreakdownSlices(items, total);
+  const slices = useMemo(() => buildBreakdownSlices(items, total), [items, total]);
 
   const showTooltip = (event, slice) => {
     const bounds = event.currentTarget.getBoundingClientRect();

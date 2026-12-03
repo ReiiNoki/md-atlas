@@ -1,16 +1,18 @@
 import { validMapPoint } from "./geography/mapCenter.js";
 
+export class MissionMapDetailMismatch extends Error {
+  constructor() { super("Mission map does not match event detail"); }
+}
+
 export function prepareMissionMap(eventId, geometry, resource, detail) {
   if (!["recorded-steps", "published-any-order"].includes(geometry) ||
-      resource?.eventId !== eventId || detail?.id !== eventId || !Array.isArray(resource.missions) ||
-      !Array.isArray(detail.missions) || resource.missions.length !== detail.missions.length) {
-    throw new Error("Mission map does not match event detail");
+      resource?.eventId !== eventId || !Array.isArray(resource.missions)) {
+    throw new Error("Invalid mission map resource");
   }
-  const published = new Map(detail.missions.map((mission) => [mission.id, mission]));
   const seen = new Set();
   const missions = resource.missions.map((mission) => {
-    const { id, points, portalNames, stepIndices, missingPoints, icon } = mission;
-    if (!published.has(id) || seen.has(id) || !Array.isArray(points) || !points.every(validMapPoint) ||
+    const { id, points, portalNames, stepIndices, missingPoints, icon } = mission ?? {};
+    if (typeof id !== "string" || !id || seen.has(id) || !Array.isArray(points) || !points.every(validMapPoint) ||
         !Array.isArray(portalNames) || portalNames.length !== points.length ||
         (icon != null && (typeof icon !== "string" || !icon.startsWith("https://lh3.googleusercontent.com/"))) ||
         (missingPoints != null && (!Number.isInteger(missingPoints) || missingPoints < 0)) ||
@@ -20,8 +22,13 @@ export function prepareMissionMap(eventId, geometry, resource, detail) {
       throw new Error(`Invalid mission map row: ${id}`);
     }
     seen.add(id);
-    return { ...published.get(id), points, portalNames, stepIndices, missingPoints, icon };
+    return { id, points, portalNames, stepIndices, missingPoints, icon };
   });
   if (!missions.some((mission) => mission.points.length)) throw new Error("Mission map has no known points");
-  return missions;
+  if (detail?.id !== eventId || !Array.isArray(detail.missions) || missions.length !== detail.missions.length) {
+    throw new MissionMapDetailMismatch();
+  }
+  const published = new Map(detail.missions.map((mission) => [mission?.id, mission]));
+  if (!missions.every(({ id }) => published.has(id))) throw new MissionMapDetailMismatch();
+  return missions.map(({ id, ...mapFields }) => ({ ...published.get(id), ...mapFields }));
 }

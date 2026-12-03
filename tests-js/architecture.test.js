@@ -60,15 +60,32 @@ test("domain, shared UI, data and features respect dependency direction", () => 
   }
 });
 
-test("calendar, statistics and map implementations are not eager entry dependencies", () => {
+function eagerDependencies(entry) {
   const eager = new Set();
   function visit(file) {
     if (eager.has(file)) return;
     eager.add(file);
     for (const edge of graph.get(file) ?? []) if (!edge.dynamic) visit(edge.file);
   }
-  visit(resolve(root, "main.jsx"));
+  visit(resolve(root, entry));
+  return eager;
+}
+
+test("calendar, statistics and map implementations are not eager entry dependencies", () => {
+  const eager = eagerDependencies("main.jsx");
   for (const name of ["features/calendar/CalendarView.jsx", "features/analytics/DataView.jsx", "features/map/MissionMap.jsx", "domain/statistics.js"]) {
     assert.equal(eager.has(resolve(root, name)), false, `${name} entered the initial dependency graph`);
+  }
+});
+
+test("ordinary maps do not depend eagerly on the mission panel or its loaders", () => {
+  const map = resolve(root, "features/map/MissionMap.jsx");
+  const panel = resolve(root, "features/map/MissionRoutePreview.jsx");
+  assert.ok(graph.get(map).some((edge) => edge.dynamic && edge.file === panel));
+  for (const entry of ["main.jsx", "features/map/MissionMap.jsx"]) {
+    const eager = eagerDependencies(entry);
+    for (const name of ["features/map/MissionRoutePreview.jsx", "features/map/bannergressBadges.js", "domain/missionMapResource.js"]) {
+      assert.ok(!eager.has(resolve(root, name)), `${name} entered the eager graph of ${entry}`);
+    }
   }
 });

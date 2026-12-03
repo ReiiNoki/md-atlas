@@ -1,4 +1,5 @@
-export const validMapPoint = (point) => Array.isArray(point) && point.length === 2 && Number.isFinite(point[0]) && Number.isFinite(point[1]) && Math.abs(point[0]) <= 180 && Math.abs(point[1]) <= 90;
+export const validCoordinates = (lng, lat) => Number.isFinite(lng) && Number.isFinite(lat) && Math.abs(lng) <= 180 && Math.abs(lat) <= 90;
+export const validMapPoint = (point) => Array.isArray(point) && point.length === 2 && validCoordinates(point[0], point[1]);
 const longitudeDelta = (value) => ((value + 180) % 360 + 360) % 360 - 180;
 
 // Map display position only, not a meeting point or navigation waypoint.

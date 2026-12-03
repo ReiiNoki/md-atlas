@@ -23,11 +23,7 @@ import { TopMissionsPanel } from "./panels/TopMissionsPanel";
 
 export function DataView({ events, onSelect }) {
   const { formatNumber, language, t } = useLanguage();
-  const unknownYearLabel = t("unknownYear");
-  const stats = useMemo(
-    () => buildStatistics(events, unknownYearLabel),
-    [events, unknownYearLabel],
-  );
+  const stats = useMemo(() => buildStatistics(events), [events]);
   const onlineRate = stats.missionCount
     ? (stats.activeMissions / stats.missionCount) * 100
     : 0;

@@ -37,8 +37,8 @@
     .calendar-heading { height: auto; min-height: 172px; align-items: stretch; flex-direction: column; }
     .calendar-period-control { width: 100%; grid-template-columns: 40px minmax(70px, .8fr) minmax(110px, 1fr) 40px; }
     .archive-tools strong { display: none; }
-    .archive-layout > .detail-panel, .intel-workspace--map > .detail-panel { position: absolute; inset: 0; z-index: 1200; width: auto; height: auto; max-height: none; padding: 0; border-radius: 0; transform: translateY(16px); }
-    .archive-layout > .detail-panel.is-open, .intel-workspace--map > .detail-panel.is-open { transform: translateY(0); }
+    .archive-layout > .detail-panel, .map-workspace > .detail-panel { position: absolute; inset: 0; z-index: 1200; width: auto; height: auto; max-height: none; padding: 0; border-radius: 0; transform: translateY(16px); }
+    .archive-layout > .detail-panel.is-open, .map-workspace > .detail-panel.is-open { transform: translateY(0); }
     .selection-strip { top: 16px; right: 72px; left: 16px; min-width: 0; overflow: hidden; }
     .event-feed { right: 16px; bottom: 72px; left: 16px; width: auto; min-width: 0; }
     .filter-console { position: absolute; top: 8px; right: 16px; bottom: auto; left: 16px; width: auto; max-height: calc(100% - 16px); overflow-y: auto; z-index: 1300; }

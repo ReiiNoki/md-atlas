@@ -1,4 +1,7 @@
 @layer views {
+  .map-workspace { position: absolute; inset: 0; }
+  .map-workspace[inert] { isolation: isolate; }
+  .intel-workspace--map > .view-loading { position: absolute; inset: 0; z-index: 600; background: rgb(3 13 18 / 74%); }
   .mission-map, .mission-map__canvas, .maplibregl-map { width: 100%; height: 100%; }
   .mission-map { position: absolute; inset: 0; background: #15262c; }
   .mission-map__canvas { position: absolute; inset: 0; z-index: 1; background: #15262c; font-family: var(--font-mono); }
@@ -17,7 +20,7 @@
   .maplibregl-popup-content span { color: var(--color-text-secondary); }
 
   .map-control-dock { position: absolute; right: 20px; bottom: 76px; z-index: 800; display: grid; width: 44px; overflow: hidden; border-radius: var(--radius-sm); background: var(--color-surface); box-shadow: var(--shadow-panel); }
-  .intel-workspace--map:has(> .detail-panel.is-open) .map-control-dock { right: 432px; }
+  .map-workspace:has(> .detail-panel.is-open) .map-control-dock { right: 432px; }
   .map-control-dock button { display: grid; width: 44px; height: 44px; place-items: center; padding: 0; border: 0; border-bottom: 1px solid var(--color-divider); color: var(--color-text-secondary); background: transparent; cursor: pointer; }
   .map-control-dock button:last-child { border-bottom: 0; }
   .map-control-dock button:hover { color: var(--color-cyan); background: var(--color-surface-hover); }
@@ -60,13 +63,13 @@
   .event-feed__archive:hover { background: var(--color-surface-hover); }
 
   @media (max-width: 1100px) {
-    .intel-workspace--map:has(> .detail-panel.is-open) .map-control-dock { right: 332px; }
+    .map-workspace:has(> .detail-panel.is-open) .map-control-dock { right: 332px; }
     .selection-strip { max-width: calc(100% - 360px); }
     .event-feed { width: 400px; min-width: 340px; }
     .event-feed__rows > button { grid-template-columns: 8px 68px minmax(0, 1fr) 50px 38px 54px; gap: 5px; }
   }
   @media (max-width: 760px) {
-    .intel-workspace--map:has(> .detail-panel.is-open) .map-control-dock { right: 16px; }
+    .map-workspace:has(> .detail-panel.is-open) .map-control-dock { right: 16px; }
     .selection-strip { top: 12px; right: 12px; left: 12px; max-width: none; min-width: 0; height: auto; min-height: 44px; gap: 8px; padding: 8px 12px; }
     .selection-strip strong { max-width: 58%; }
     .selection-strip span, .selection-strip b { display: none; }

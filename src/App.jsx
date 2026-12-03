@@ -99,9 +99,9 @@ function Explorer() {
       onClearFilter={(key) => updateFilter(key, INITIAL_FILTERS[key])}
       onResetFilters={resetFilters} navigationVersion={panels.navigationVersion}
     >
-      {/* Lightweight owners stay mounted; expensive view subtrees do not.
-          This preserves feed region/count while calendar/table-local state resets. */}
-      <MapScreen active={!searchBlocked && view === "map"} events={filteredEvents}
+      {/* Lightweight owners stay mounted across views. The active map also
+          stays mounted while the search index is loading. */}
+      <MapScreen active={view === "map"} searchBlocked={searchBlocked} events={filteredEvents}
         selectedEvent={selectedEvent} onSelect={selectEvent} missionMapId={explorer.state.missionMapId} onExitMissionMap={explorer.exitMissionMap}
         onOpenArchive={() => changeView("archive")} panels={panels} />
       <ArchiveScreen active={!searchBlocked && view === "archive"} detailEnabled={view === "archive"}

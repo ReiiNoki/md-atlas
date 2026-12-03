@@ -7,8 +7,8 @@ const event = (id) => ({ id, detailPath: `data/events/${id}.json` });
 
 function controlledStore() {
   const calls = [];
-  const store = createEventDetailStore((path, signal) => new Promise((resolve, reject) => {
-    calls.push({ path, signal, resolve, reject });
+  const store = createEventDetailStore((path, signal, options) => new Promise((resolve, reject) => {
+    calls.push({ path, signal, options, resolve, reject });
   }));
   return { store, calls };
 }
@@ -82,6 +82,28 @@ test("closing and reopening a failed detail retries without poisoning the cache"
   await tick();
   assert.equal(store.snapshot("a").status, "ready");
   closeAgain();
+});
+
+test("refresh replaces a ready detail without creating parallel requests", async () => {
+  const { store, calls } = controlledStore();
+  const leave = store.acquire(event("a"));
+  await tick();
+  assert.equal(calls[0].options, undefined);
+  calls[0].resolve({ id: "a", missions: [{ id: "old" }] });
+  await tick();
+  store.retry(event("a"));
+  await tick();
+  assert.equal(calls.length, 1, "An ordinary retry does not discard a ready snapshot");
+  store.refresh(event("a"));
+  store.refresh(event("a"));
+  await tick();
+  assert.equal(calls.length, 2);
+  assert.deepEqual(calls[1].options, { cache: "reload" });
+  assert.equal(store.snapshot("a").status, "loading");
+  calls[1].resolve({ id: "a", missions: [{ id: "new" }] });
+  await tick();
+  assert.deepEqual(store.snapshot("a").data.missions, [{ id: "new" }]);
+  leave();
 });
 
 test("subscribers only hear their own ID, including cancellation", async () => {

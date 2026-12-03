@@ -85,7 +85,7 @@ test("calendar filters apply common criteria without conflating MD types", () =>
     .every((event) => event.region === "APAC"));
   assert.ok(filterXmAnomalies(anomalies, { ...INITIAL_FILTERS, country: "JP" })
     .every((event) => event.countryCode === "JP"));
-  assert.ok(filterXmAnomalies(anomalies, INITIAL_FILTERS, "shōnin")
+  assert.ok(filterXmAnomalies(anomalies, INITIAL_FILTERS, "  SHŌNIN  ")
     .every((event) => event.series === "Shōnin"));
   assert.equal(filterXmAnomalies(anomalies, { ...INITIAL_FILTERS, missionDayType: "md-xma" }).length, 0);
   assert.equal(filterXmAnomalies(anomalies, { ...INITIAL_FILTERS, eventTag: "mosaic-md" }).length, 0);

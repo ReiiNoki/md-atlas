@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Shield } from "lucide-react";
 import { formatLocalizedNumber } from "../../../i18n/formatters.js";
 import { buildPublisherSlices, formatPublisherShare } from "../../../domain/statistics";
@@ -11,7 +11,7 @@ export function PublisherPanel({ stats, language, t }) {
     ? (stats.factionMissions.resistance / twoFactionMissionCount) * 100
     : 0;
   const enlightenedShare = twoFactionMissionCount ? 100 - resistanceShare : 0;
-  const publisherSlices = buildPublisherSlices(stats);
+  const publisherSlices = useMemo(() => buildPublisherSlices(stats), [stats]);
 
   const showTooltip = (event, publisher, rank) => {
     const bounds = event.currentTarget.getBoundingClientRect();

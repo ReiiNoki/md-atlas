@@ -1,4 +1,4 @@
-export const LANGUAGE_LOCALES = {
+const LANGUAGE_LOCALES = {
   zh: "zh-CN",
   en: "en-US",
   ja: "ja-JP",

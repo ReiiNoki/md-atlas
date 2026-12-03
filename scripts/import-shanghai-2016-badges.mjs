@@ -21,5 +21,5 @@ const missions = detail.missions.map(({ id }) => {
   return { id, icon };
 });
 const output = { eventId, source: { api: "https://api.bannergress.com/bnrs/md-shanghai-09d6", attribution: "Bannergress", fetchedAt: new Date().toISOString(), responseSha256: createHash("sha256").update(bytes).digest("hex"), fields: ["missions[].id", "missions[].picture"] }, missions };
-await writeFile(new URL("public/prototypes/shanghai-2016-badges.json", root), JSON.stringify(output, null, 2) + "\n");
+await writeFile(new URL("scripts/fixtures/shanghai-2016-badges.json", root), JSON.stringify(output, null, 2) + "\n");
 console.log(`Imported ${missions.length} original badges by GUID; no other API fields imported.`);

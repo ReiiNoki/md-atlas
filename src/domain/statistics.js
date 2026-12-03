@@ -12,7 +12,7 @@ const PUBLISHER_COLORS = {
   unknown: ["#687a83"],
 };
 
-export const BREAKDOWN_COLORS = [
+const BREAKDOWN_COLORS = [
   "#42d6df",
   "#72a9df",
   "#f2c14e",
@@ -61,7 +61,7 @@ export function formatDuration(milliseconds, language) {
   });
 }
 
-export function buildStatistics(events, unknownYearLabel) {
+export function buildStatistics(events) {
   const years = new Map();
   const countries = new Map();
   const regions = new Map(
@@ -92,8 +92,7 @@ export function buildStatistics(events, unknownYearLabel) {
   for (const event of events) {
     const yearKey = event.year ?? "unknown";
     const year = years.get(yearKey) ?? {
-      year: event.year,
-      label: event.year ?? unknownYearLabel,
+      year: event.year ?? null,
       events: 0,
       missions: 0,
       completions: 0,
@@ -239,8 +238,7 @@ export function buildStatistics(events, unknownYearLabel) {
       (a, b) => (a.year ?? Number.POSITIVE_INFINITY) - (b.year ?? Number.POSITIVE_INFINITY),
     ),
     regions: [...regions.values()],
-    countries: countryRows.slice(0, 10),
-    allCountries: countryRows,
+    countries: countryRows,
     topMissions: missions
       .filter((mission) => mission.completions > 0)
       .sort(
@@ -259,32 +257,28 @@ export function buildStatistics(events, unknownYearLabel) {
   };
 }
 
+function buildMissionSlices(items, total, gap, colorFor) {
+  let offset = 0;
+  return items.map((item, index) => {
+    const percentage = total ? (item.missions / total) * 100 : 0;
+    const slice = { ...item, color: colorFor(item, index), percentage,
+      dashPercentage: percentage > 0.5 ? percentage - gap : percentage, offset };
+    offset += percentage;
+    return slice;
+  });
+}
+
+export function buildBreakdownSlices(items, total) {
+  return buildMissionSlices(items, total, 0.2,
+    (item, index) => item.color ?? BREAKDOWN_COLORS[index % BREAKDOWN_COLORS.length]);
+}
+
 export function buildPublisherSlices(stats) {
-  return stats.publishers.map((publisher, index, allPublishers) => {
-    const faction = PUBLISHER_COLORS[publisher.faction]
-      ? publisher.faction
-      : "unknown";
-    const colorIndex = allPublishers
-      .slice(0, index)
-      .filter((candidate) => candidate.faction === publisher.faction).length;
-    const colors = PUBLISHER_COLORS[faction];
-    const percentage = stats.publishedMissionCount
-      ? (publisher.missions / stats.publishedMissionCount) * 100
-      : 0;
-    const offset = allPublishers.slice(0, index).reduce(
-      (total, candidate) =>
-        total +
-        (stats.publishedMissionCount
-          ? (candidate.missions / stats.publishedMissionCount) * 100
-          : 0),
-      0,
-    );
-    return {
-      ...publisher,
-      color: colors[colorIndex % colors.length],
-      percentage,
-      dashPercentage: percentage > 0.5 ? percentage - 0.25 : percentage,
-      offset,
-    };
+  const colorIndices = new Map();
+  return buildMissionSlices(stats.publishers, stats.publishedMissionCount, 0.25, ({ faction }) => {
+    const colors = PUBLISHER_COLORS[faction] ?? PUBLISHER_COLORS.unknown;
+    const index = colorIndices.get(faction) ?? 0;
+    colorIndices.set(faction, index + 1);
+    return colors[index % colors.length];
   });
 }

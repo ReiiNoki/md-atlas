@@ -7,7 +7,7 @@ const bytes = await readFile(new URL("../data-tools/data/mission_cards.json", ro
 const eventId = "md-shanghai-09d6";
 const detail = JSON.parse(await readFile(new URL("public/data/events/bWQtc2hhbmdoYWktMDlkNg.json", root)));
 const cards = JSON.parse(bytes).filter((m) => m.banner_id === eventId);
-const badges = JSON.parse(await readFile(new URL("public/prototypes/shanghai-2016-badges.json", root)));
+const badges = JSON.parse(await readFile(new URL("scripts/fixtures/shanghai-2016-badges.json", root)));
 if (badges.eventId !== eventId || badges.missions.length !== 36 || new Set(badges.missions.map((m) => m.id)).size !== 36) throw new Error("Invalid badge identities");
 const icons = new Map(badges.missions.map((m) => [m.id, m.icon]));
 const missions = detail.missions.map((mission) => {

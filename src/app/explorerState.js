@@ -1,4 +1,5 @@
-import { INITIAL_FILTERS, isFiniteCoordinate } from "../domain/archive.js";
+import { INITIAL_FILTERS } from "../domain/archive.js";
+import { validCoordinates } from "../domain/geography/mapCenter.js";
 import { nearestUpcomingEvent } from "../domain/calendarDates.js";
 import { OFFICIAL_MISSION_TYPES } from "../domain/activityTypes.js";
 import { parseUrlState, serializeUrlState } from "../utils/urlState.js";
@@ -70,8 +71,7 @@ export function resolveExplorerEvent(state, selectedId, source, filtered, archiv
   // detail while its own datasets are still being validated.
   if (state.event) return source.find(({ id }) => id === selectedId);
   if (state.view === "map") {
-    const points = filtered.filter(({ lat, lng }) =>
-      isFiniteCoordinate(lat, 90) && isFiniteCoordinate(lng, 180));
+    const points = filtered.filter(({ lng, lat }) => validCoordinates(lng, lat));
     return nearestUpcomingEvent(points, today) ?? filtered[0];
   }
   return state.defaultScope === "archive" ? archive?.events[0] : filtered[0];

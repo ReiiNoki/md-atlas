@@ -10,10 +10,37 @@ export function bannergressBadges(eventId, missionIds, payload) {
   return badges;
 }
 
-export async function loadBannergressBadges(eventId, missionIds, signal) {
-  const response = await fetch(`https://api.bannergress.com/bnrs/${encodeURIComponent(eventId)}`, {
-    credentials: "omit", referrerPolicy: "no-referrer", signal: AbortSignal.any([signal, AbortSignal.timeout(8000)]),
-  });
-  if (!response.ok) return new Map();
-  return bannergressBadges(eventId, missionIds, await response.json());
+const BADGE_TTL = 5 * 60_000;
+const MAX_BADGE_LOOKUPS = 32;
+
+export function createBannergressBadgeLoader({ request = fetch, now = Date.now } = {}) {
+  const cache = new Map();
+  return async (eventId, missionIds, signal) => {
+    signal?.throwIfAborted();
+    if (!missionIds.size) return new Map();
+    const key = JSON.stringify([eventId, [...missionIds].sort()]);
+    const cached = cache.get(key);
+    cache.delete(key);
+    if (cached && now() < cached.expires) {
+      cache.set(key, cached);
+      return new Map(cached.badges);
+    }
+
+    const timeout = AbortSignal.timeout(8000);
+    const requestSignal = signal ? AbortSignal.any([signal, timeout]) : timeout;
+    const response = await request(`https://api.bannergress.com/bnrs/${encodeURIComponent(eventId)}`, {
+      credentials: "omit", referrerPolicy: "no-referrer", signal: requestSignal,
+    });
+    if (!response.ok) return new Map();
+    const badges = bannergressBadges(eventId, missionIds, await response.json());
+    requestSignal.throwIfAborted();
+    // No failed or empty lookups are cached; a later open can try again.
+    if (badges.size) {
+      cache.set(key, { badges: new Map(badges), expires: now() + BADGE_TTL });
+      if (cache.size > MAX_BADGE_LOOKUPS) cache.delete(cache.keys().next().value);
+    }
+    return badges;
+  };
 }
+
+export const loadBannergressBadges = createBannergressBadgeLoader();

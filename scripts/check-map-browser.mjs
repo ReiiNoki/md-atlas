@@ -15,6 +15,7 @@ import { displayCityName } from "../src/domain/geography/locations.js";
 import { eventMapLocation } from "../src/utils/eventMapLabel.js";
 import { formatAverageMissionDistance, formatAverageMissionTime } from "../src/utils/missionAverages.js";
 import { MAP_LABEL_SOURCE } from "../src/features/map/intelMapStyle.js";
+import { createBrowserSession, sleep } from "./browser-session.mjs";
 import { labelTile } from "./map-browser-fixtures.mjs";
 import { BASE_PATH } from "../site.config.js";
 import { startWorkersPreview } from "./workers-preview.mjs";
@@ -23,20 +24,10 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const dev = process.argv.includes("--dev");
 const workers = process.argv.includes("--workers");
 assert.ok(!(dev && workers), "Choose only one preview mode.");
-const chromePath = process.env.CHROME_PATH || [
-  "C:/Program Files/Google/Chrome/Application/chrome.exe",
-  "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
-  "/usr/bin/google-chrome",
-  "/usr/bin/chromium",
-  "/usr/bin/chromium-browser",
-  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-].find(existsSync);
-assert.ok(chromePath, "Set CHROME_PATH to a Chrome/Chromium executable.");
-assert.equal(typeof WebSocket, "function", "Browser checks require Node 22+.");
+
 if (!dev) assert.ok(existsSync(resolve(root, "dist/index.html")), "Run npm run build first.");
 
 const artifacts = await mkdtemp(join(tmpdir(), "md-atlas-browser-"));
-const profile = join(artifacts, "profile");
 const port = await new Promise((resolve, reject) => {
   const socket = createServer();
   socket.on("error", reject);
@@ -47,6 +38,16 @@ const port = await new Promise((resolve, reject) => {
 });
 const { events } = JSON.parse(await readFile(resolve(root, "public/data/archive.json"), "utf8"));
 const firstEvent = events[0];
+const missionPanelEvent = events.find(({ id }) => id === "md-shanghai-09d6");
+const panelDetailPath = `${BASE_PATH}${missionPanelEvent.detailPath}`;
+const panelGeometryPath = `${BASE_PATH}prototypes/shanghai-2016-missions.json`;
+const localeEvent = events.find(({ id }) => id === "md-2026-paris-79e4");
+const localeDetailPath = `${BASE_PATH}${localeEvent.detailPath}`;
+const staleLocaleDetail = JSON.parse(await readFile(resolve(root, "public", localeEvent.detailPath), "utf8"));
+const localeBadgeMissionId = staleLocaleDetail.missions.at(-1).id;
+const localeBadgeUrl = `https://api.bannergress.com/bnrs/${localeEvent.id}`;
+const localeBadgeImage = "https://lh3.googleusercontent.com/md-atlas-smoke-badge.gif";
+staleLocaleDetail.missions[0].id = "stale-mission-fixture";
 const xmAnomalyRecords = JSON.parse(await readFile(resolve(root, "public/data/xm-anomalies.json"), "utf8"));
 const latestXmAnomalyDate = xmAnomalyRecords.map(({ date }) => date).sort().at(-1);
 const today = new Date().toISOString().slice(0, 10);
@@ -88,45 +89,35 @@ const missionLocationZh = eventMapLocation(firstMissionEvent, "zh");
 const workerPreview = workers ? await startWorkersPreview(artifacts) : null;
 const origin = workerPreview?.origin ?? `http://127.0.0.1:${port}`;
 const pageUrl = origin + BASE_PATH;
-const chrome = spawn(chromePath, [
-  "--headless=new", "--remote-debugging-port=0", "--no-first-run",
-  "--no-default-browser-check", "--disable-background-networking",
-  "--use-angle=swiftshader", "--enable-unsafe-swiftshader",
-  `--user-data-dir=${profile}`, "about:blank",
-], { stdio: "ignore" });
 const server = workers ? null : spawn(process.execPath, [
   resolve(root, "node_modules/vite/bin/vite.js"), ...(dev ? [] : ["preview"]),
   "--host", "127.0.0.1", "--port", String(port), "--strictPort",
 ], { cwd: root, stdio: "ignore" });
-let startupError;
-chrome.on("error", (error) => { startupError = error; });
-server?.on("error", (error) => { startupError = error; });
-server?.on("exit", (code) => { startupError ??= new Error(`Preview exited: ${code}`); });
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-async function waitFor(check, label, limit = 30000) {
-  const end = Date.now() + limit;
-  while (Date.now() < end) {
-    if (startupError) throw startupError;
-    try {
-      if (await check()) return;
-    } catch (error) {
-      // Page.navigate/reload can replace the execution context while this
-      // read-only readiness probe runs. Retry that CDP race, not app errors.
-      if (error.code !== -32000 || error.message !== "Inspected target navigated or closed") throw error;
-    }
-    await sleep(100);
-  }
-  throw new Error(`Timed out: ${label}`);
-}
-let ws;
-let nextId = 0;
-const pending = new Map();
-const errors = [];
-const consoleMessages = [];
-const browserLogs = [];
+let serverError;
+server?.on("error", (error) => { serverError = error; });
+server?.on("exit", (code) => { serverError ??= new Error(`Preview exited: ${code}`); });
 let cancelledInterceptions = 0;
+const browser = createBrowserSession(join(artifacts, "profile"), {
+  flags: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
+  checkServer: () => { if (serverError) throw serverError; },
+  onEvent(method, params) {
+    if (method !== "Fetch.requestPaused") return;
+    void intercept(params).catch((error) => {
+      // Views can abort a paused request before the fixture replies.
+      if (error.code === -32602 && error.message === "Invalid InterceptionId.") {
+        cancelledInterceptions += 1;
+      } else errors.push(String(error));
+    });
+  },
+});
+const { send, evaluate, waitFor, errors, consoleMessages, browserLogs } = browser;
 const failNext = { searchIndex: 0, eventDetail: 0, xmAnomalies: 0 };
 const bannerImageAttempts = new Map();
+let panelDetailAttempts = 0;
+let panelGeometryAttempts = 0;
+let failPanelGeometry = false;
+let serveStaleLocaleDetail = false;
+let localeDetailAttempts = 0;
 const heldData = new Map();
 let corruptDetail = false;
 let corruptArchive = null;
@@ -137,24 +128,27 @@ function pauseData(path) {
   heldData.set(path, gate);
   return gate;
 }
-function send(method, params = {}) {
-  const id = ++nextId;
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => {
-      pending.delete(id);
-      reject(new Error(`CDP timeout: ${method}`));
-    }, 10000);
-    pending.set(id, { resolve, reject, timer });
-    ws.send(JSON.stringify({ id, method, params }));
-  });
-}
-async function evaluate(expression) {
-  const result = await send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true });
-  if (result.exceptionDetails) throw new Error(JSON.stringify(result.exceptionDetails));
-  return result.result.value;
-}
 async function intercept({ requestId, request }) {
-  const gate = heldData.get(new URL(request.url).pathname);
+  const path = new URL(request.url).pathname;
+  if (path === panelDetailPath) panelDetailAttempts += 1;
+  if (path === localeDetailPath) {
+    localeDetailAttempts += 1;
+    if (serveStaleLocaleDetail) {
+      await send("Fetch.fulfillRequest", { requestId, responseCode: 200,
+        responseHeaders: [{ name: "Content-Type", value: "application/json" }, { name: "Cache-Control", value: "public, max-age=3600" }],
+        body: Buffer.from(JSON.stringify(staleLocaleDetail)).toString("base64") });
+      return;
+    }
+  }
+  if (path === panelGeometryPath) {
+    panelGeometryAttempts += 1;
+    if (failPanelGeometry) {
+      // Fail both effect runs under development StrictMode until the UI retries.
+      await send("Fetch.fulfillRequest", { requestId, responseCode: 503, body: "" });
+    } else await send("Fetch.continueRequest", { requestId });
+    return;
+  }
+  const gate = heldData.get(path);
   if (gate) {
     gate.reached = true;
     await gate.wait;
@@ -203,10 +197,17 @@ async function intercept({ requestId, request }) {
   } else if (request.url.includes("/fonts/")) {
     await send("Fetch.failRequest", { requestId, errorReason: "BlockedByClient" });
     throw new Error("Map labels must not depend on remote font ranges");
+  } else if (request.url === localeBadgeImage) {
+    type = "image/gif";
+    body = Buffer.from("R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7", "base64");
   } else if (request.url.includes("api.bannergress.com")) {
     bannerImageAttempts.set(request.url, (bannerImageAttempts.get(request.url) ?? 0) + 1);
-    await send("Fetch.failRequest", { requestId, errorReason: "Aborted" });
-    return;
+    if (request.url !== localeBadgeUrl) {
+      await send("Fetch.failRequest", { requestId, errorReason: "Aborted" });
+      return;
+    }
+    type = "application/json";
+    body = JSON.stringify({ id: localeEvent.id, missions: [{ id: localeBadgeMissionId, picture: localeBadgeImage }] });
   }
   await send("Fetch.fulfillRequest", {
     requestId, responseCode: 200,
@@ -236,40 +237,12 @@ async function setCalendarPeriod(year, month) {
   }
 }
 try {
-  await waitFor(() => existsSync(join(profile, "DevToolsActivePort")), "Chrome startup");
-  const debugPort = (await readFile(join(profile, "DevToolsActivePort"), "utf8")).split(/\r?\n/)[0];
   await waitFor(() => fetch(pageUrl).then((r) => r.ok).catch(() => false), "preview startup");
-  const page = await (await fetch(`http://127.0.0.1:${debugPort}/json/new?about:blank`, { method: "PUT" })).json();
-  ws = new WebSocket(page.webSocketDebuggerUrl);
-  await new Promise((resolve, reject) => {
-    ws.addEventListener("open", resolve, { once: true });
-    ws.addEventListener("error", reject, { once: true });
-  });
-  ws.addEventListener("message", ({ data }) => {
-    const message = JSON.parse(data);
-    if (message.id) {
-      const task = pending.get(message.id);
-      if (!task) return;
-      clearTimeout(task.timer);
-      pending.delete(message.id);
-      if (message.error) task.reject(Object.assign(new Error(message.error.message), { code: message.error.code }));
-      else task.resolve(message.result);
-    } else if (message.method === "Runtime.exceptionThrown") errors.push(message.params.exceptionDetails);
-    else if (message.method === "Runtime.consoleAPICalled") consoleMessages.push(message.params);
-    else if (message.method === "Log.entryAdded") browserLogs.push(message.params.entry);
-    else if (message.method === "Fetch.requestPaused") intercept(message.params).catch((error) => {
-      // View changes can cancel an image between requestPaused and our reply.
-      // This CDP cancellation is not an application exception; keep all other
-      // interception failures fatal and report cancellations separately.
-      if (error.code === -32602 && error.message === "Invalid InterceptionId.") {
-        cancelledInterceptions += 1;
-      } else errors.push(String(error));
-    });
-  });
+  await browser.open();
   await send("Page.enable");
   await send("Runtime.enable");
   await send("Log.enable");
-  await send("Fetch.enable", { patterns: [{ urlPattern: "*tiles.openfreemap.org/*" }, { urlPattern: "*api.bannergress.com/*" }, { urlPattern: "*/data/*" }] });
+  await send("Fetch.enable", { patterns: [{ urlPattern: "*tiles.openfreemap.org/*" }, { urlPattern: "*api.bannergress.com/*" }, { urlPattern: localeBadgeImage }, { urlPattern: "*/data/*" }, { urlPattern: `*${panelGeometryPath}` }] });
   await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
   await send("Page.addScriptToEvaluateOnNewDocument", { source: `
     // MapLibre 6 Worker protocol, observed only in this isolated test browser.
@@ -297,6 +270,23 @@ try {
       return originalPost.call(this, message, ...args);
     };
   ` });
+  const mapCssLoaded = () => visible('link[rel="stylesheet"][href*="/MissionMap-"], style[data-vite-dev-id$="/maplibre-gl.css"]');
+  for (const [route, selector] of [["calendar", ".calendar-days"], ["data", ".data-view"]]) {
+    await send("Page.navigate", { url: pageUrl + route });
+    await waitFor(() => visible(selector), `${route} ready without MapLibre CSS`);
+    assert.equal(await mapCssLoaded(), false, `${route} cold load does not load MapLibre CSS`);
+    if (route === "data") {
+      const chartGeometry = () => evaluate(`Array.from(document.querySelectorAll('.data-breakdown-slice, .data-publisher-share-slice'),
+        el => ['stroke', 'stroke-dasharray', 'stroke-dashoffset'].map(attr => el.getAttribute(attr)))`);
+      const shapes = await chartGeometry();
+      assert.ok(shapes.length > 0);
+      for (const [language, label] of [["en", "N/A"], ["ja", "不明"], ["zh", "未知"]]) {
+        await selectLanguage(language);
+        await waitFor(() => evaluate(`document.querySelector('.data-year-row:last-child time')?.textContent === ${JSON.stringify(label)}`), "unknown year label follows language");
+        assert.deepEqual(await chartGeometry(), shapes, "Locale changes do not change chart totals, color or geometry");
+      }
+    }
+  }
   await send("Page.navigate", { url: pageUrl });
   const mapReady = () => evaluate("Boolean(document.querySelector('.mission-map canvas')) && !document.querySelector('.map-state')");
   await waitFor(mapReady, "map ready (including bundled Worker)");
@@ -307,6 +297,140 @@ try {
     assert.ok(initialDataRequests.length >= 1 && initialDataRequests.length <= 2);
     assert.ok(initialDataRequests.every((path) => path === `${BASE_PATH}data/archive.json`));
   } else assert.deepEqual(initialDataRequests, [`${BASE_PATH}data/archive.json`], "Initial map loads only the archive JSON");
+  assert.equal(await evaluate(`performance.getEntriesByType('resource').some(({name}) => /MissionRoutePreview(?:[.-]|$)/.test(new URL(name).pathname))`), false, "Ordinary map does not request the mission panel module");
+  assert.equal(panelGeometryAttempts, 0);
+
+  await send("Page.navigate", { url: `${pageUrl}md/${missionPanelEvent.id}` });
+  await waitFor(() => visible(".detail-panel.is-open .mission-row"), "Shanghai archive detail loaded");
+  assert.equal(await mapCssLoaded(), false, "Archive cold load does not load MapLibre CSS");
+  const attemptsBeforeMap = panelDetailAttempts;
+  assert.ok(attemptsBeforeMap >= 1);
+  assert.ok(await evaluate(`(() => {
+    const link = document.querySelector('.detail-panel.is-open [data-mission-map-entry]');
+    return ['ctrlKey', 'metaKey', 'shiftKey', 'altKey'].every(key => {
+      let intercepted;
+      document.addEventListener('click', event => {
+        intercepted = event.defaultPrevented;
+        event.preventDefault(); // Observe native navigation intent without opening extra tabs.
+      }, { once: true });
+      link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, [key]: true }));
+      return intercepted === false;
+    });
+  })()`), "Modified clicks keep native link behavior");
+  await evaluate("window.__missionPanelDocument = true");
+  const historyBeforeMap = await evaluate("history.length");
+  failPanelGeometry = true;
+  await click(".detail-panel.is-open [data-mission-map-entry]");
+  await waitFor(() => visible(".mission-route-preview [role='alert'] button"), "mission geometry failure can be retried");
+  assert.equal(await evaluate("location.pathname"), `${BASE_PATH}map/${missionPanelEvent.id}`);
+  assert.equal(await evaluate("history.length"), historyBeforeMap + 1, "One history entry per click");
+  assert.equal(await evaluate("window.__missionPanelDocument"), true, "Archive link enters map without reloading the document");
+  assert.equal(await mapCssLoaded(), true, "Entering Map loads the vendor stylesheet");
+  assert.equal(await evaluate("getComputedStyle(document.querySelector('.maplibregl-canvas')).position"), "absolute");
+  failPanelGeometry = false;
+  await click(".mission-route-preview [role='alert'] button");
+  await waitFor(() => visible(".mission-route-preview select"), "mission panel recovered after a geometry failure");
+  assert.equal(await evaluate("document.querySelector('.mission-route-preview select').options.length"), 37);
+  assert.equal(panelDetailAttempts, attemptsBeforeMap, "Mission panel uses cached archive detail, including after retry");
+  assert.ok(await evaluate(`performance.getEntriesByType('resource').some(({name}) => /MissionRoutePreview(?:[.-]|$)/.test(new URL(name).pathname))`));
+  await waitFor(() => visible(".mission-route-icon:not([hidden])"), "mission map zoomed to city");
+  await evaluate("window.__missionPanelCanvas = document.querySelector('.mission-map canvas')");
+  for (let step = 0; step < 8 && await visible(".mission-route-preview"); step += 1) {
+    await click(".map-control-dock button:nth-child(2)");
+    await sleep(450);
+  }
+  await waitFor(() => evaluate(`location.pathname === ${JSON.stringify(BASE_PATH)} && !document.querySelector('.mission-route-preview, .mission-route-icon')`), "zooming out exits and cleans up the mission map");
+  assert.equal(await evaluate("window.__missionPanelCanvas === document.querySelector('.mission-map canvas')"), true);
+  assert.equal(await visible(".detail-panel.is-open"), false);
+  await evaluate("history.back()");
+  await waitFor(() => visible(".detail-panel.is-open .mission-row"), "Back restores the archive dossier");
+  assert.equal(await evaluate("location.pathname"), `${BASE_PATH}md/${missionPanelEvent.id}`);
+  assert.equal(await evaluate("window.__missionPanelDocument"), true);
+
+  // An ordinary generated mission map fetches missing badge URLs. Changing
+  // language must not rebuild its layers, restart the lookup or change camera.
+  serveStaleLocaleDetail = true;
+  await send("Page.navigate", { url: `${pageUrl}map/${localeEvent.id}` });
+  await waitFor(() => visible(".mission-route-preview [role='alert'] button"), "stale mission detail produces a mismatch");
+  const staleAttempts = localeDetailAttempts;
+  assert.ok(staleAttempts > 0);
+  serveStaleLocaleDetail = false;
+  await click(".mission-route-preview [role='alert'] button");
+  await waitFor(() => visible(".mission-route-icon:not([hidden])"), "retry with fresh detail renders mission icons");
+  assert.equal(localeDetailAttempts, staleAttempts + 1, "Mismatch retry replaces the cached detail");
+  const cachedBadgeVisible = () => evaluate(`Array.from(document.querySelectorAll('.mission-route-icon img'))
+    .some(img => img.src === ${JSON.stringify(localeBadgeImage)} && img.naturalWidth > 0)`);
+  await waitFor(cachedBadgeVisible, "validated badge fixture renders");
+  const badgeAttempts = bannerImageAttempts.get(localeBadgeUrl);
+  assert.ok(badgeAttempts > 0);
+  await click(".mission-route-icon:not([hidden])");
+  await waitFor(() => visible(".mission-route-icon.is-selected"), "mission selected before language switch");
+  await sleep(650); // Wait for the mission-selection camera animation to finish.
+  await click(".mission-route-preview__actions button:nth-child(2)");
+  await click(".mission-route-preview__toggle");
+  await evaluate(`(() => {
+    const icon = document.querySelector('.mission-route-icon.is-selected');
+    const { x, y } = icon.getBoundingClientRect();
+    window.__missionLocale = { icon, x, y, id: icon.dataset.missionId };
+  })()`);
+  for (const [language, label, fallback] of [
+    ["en", "Mission map", "Original icon unavailable"],
+    ["ja", "ミッション地図", "元の画像なし"],
+    ["zh", "任务地图", "原始图标暂不可用"],
+  ]) {
+    await selectLanguage(language);
+    await waitFor(() => evaluate(`document.querySelector('.mission-route-preview__subtitle')?.textContent === ${JSON.stringify(label)} &&
+      document.querySelector('.mission-route-icon.is-selected')?.title.endsWith(${JSON.stringify(fallback)})`), "mission panel and fallback badge translated");
+    assert.ok(await evaluate(`(() => {
+      const { icon, x, y, id } = window.__missionLocale;
+      const panel = document.querySelector('.mission-route-preview');
+      const bounds = icon.getBoundingClientRect();
+      return icon === document.querySelector('.mission-route-icon.is-selected') &&
+        Math.abs(bounds.x - x) <= 1 && Math.abs(bounds.y - y) <= 1 &&
+        panel.dataset.selectedMission === id && panel.dataset.pathsShown === 'false' &&
+        panel.querySelector('.mission-route-preview__toggle').getAttribute('aria-expanded') === 'false';
+    })()`), "Switching language preserves marker identity, camera, selection, visibility and collapse state");
+    assert.equal(bannerImageAttempts.get(localeBadgeUrl), badgeAttempts, "No duplicate badge lookup after changing language");
+  }
+  await click(".mission-route-preview__close");
+  await waitFor(() => evaluate("!document.querySelector('.mission-route-preview') && Boolean(document.querySelector('.detail-panel.is-open [data-mission-map-entry]'))"), "ordinary map after closing mission mode");
+  await click(".detail-panel.is-open [data-mission-map-entry]");
+  await waitFor(cachedBadgeVisible, "reopening mission mode uses cached badge URLs");
+  assert.equal(bannerImageAttempts.get(localeBadgeUrl), badgeAttempts, "Reopening the same map does not repeat a successful badge lookup");
+
+  await send("Page.navigate", { url: pageUrl });
+  await waitFor(mapReady, "ordinary map before first search");
+  const searchPath = `${BASE_PATH}data/search-index.json`;
+  const firstSearch = pauseData(searchPath);
+  failNext.searchIndex = 1;
+  const searchLabel = await evaluate(`(() => {
+    window.__searchCanvas = document.querySelector('.mission-map canvas');
+    const label = document.querySelector('.selection-strip strong').textContent;
+    const input = document.querySelector('#archive-search-input');
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, 'no-atlas-results-83145');
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    return label;
+  })()`);
+  const unchangedSearchMap = () => evaluate(`(() => {
+    const map = document.querySelector('.map-workspace');
+    return map?.inert === true && map.querySelector('canvas') === window.__searchCanvas &&
+      map.querySelector('.selection-strip strong')?.textContent === ${JSON.stringify(searchLabel)};
+  })()`);
+  await waitFor(async () => firstSearch.reached && await visible('.intel-workspace--map > .view-loading[role="status"]'), "first map search loading");
+  assert.equal(await unchangedSearchMap(), true, "Keep the canvas and last complete results while searching");
+  firstSearch.release();
+  await waitFor(() => visible('.intel-workspace--map > .view-loading[role="alert"] button'), "first map search failure");
+  assert.equal(await unchangedSearchMap(), true, "Failure leaves last results in place, but inert");
+  const retryMapSearch = pauseData(searchPath);
+  await click('.intel-workspace--map > .view-loading button');
+  await waitFor(async () => retryMapSearch.reached && await visible('.intel-workspace--map > .view-loading[role="status"]'), "map search retry pending");
+  assert.equal(await unchangedSearchMap(), true, "Retry does not remount the map");
+  retryMapSearch.release();
+  await waitFor(() => evaluate(`!document.querySelector('.map-workspace[inert], .intel-workspace--map > .view-loading, .selection-strip')`), "complete search replaces the previous results");
+  assert.equal(await evaluate("document.querySelector('.mission-map canvas') === window.__searchCanvas"), true, "Results update in the original map");
+
+  await send("Page.navigate", { url: pageUrl });
+  await waitFor(mapReady, "fresh ordinary map after mission panel and search checks");
   await sleep(1200); // Wait for the initial flyTo animation before hit testing.
   assert.equal(await evaluate("document.querySelector('.selection-strip strong').textContent"), defaultMapEvent.title,
     "Initial map highlights the nearest upcoming activity rather than the latest one");
@@ -1347,27 +1471,20 @@ try {
   assert.equal(await visible('.event-feed.is-open'), false, 'Fresh phone map stays unobstructed');
   await writeFile(join(artifacts, "results.json"), JSON.stringify({
     result: "pass", mode: workers ? "workers" : dev ? "development" : "production", pageUrl, exceptions: errors, cancelledInterceptions, labelReloadAborts, initialDataRequests,
-    checks: ["map Worker", "rendered multilingual label pixels, rapid selections and label-only tile re-layout", "popup", "localized cities and language menu without map remount", "marker selection", "zoom controls", "localized legal footer and links", "mobile resize", "four views", "remount", "WebGL2 fallback", "pathname page/resource routing, Unicode filtered deep-link refresh and invalid route/ID normalization", "map A/B/root Back/Forward selection and drawer restoration", "main/official deep links in both completion orders", "new selection supersedes pending boot link", "search replace and country push", "history back/forward", "archive-only state cleanup", "cross-view detail cache", "pagination/feed/calendar lifetimes", "real calendar wheel cancellation, throttling, bounds and listener cleanup", "actual map/archive/root render-error isolation"],
+    checks: ["map Worker", "rendered multilingual label pixels, rapid selections and label-only tile re-layout", "popup", "localized cities and language menu without map remount", "marker selection", "zoom controls", "localized legal footer and links", "mobile resize", "four views", "remount", "WebGL2 fallback", "pathname page/resource routing, Unicode filtered deep-link refresh and invalid route/ID normalization", "map A/B/root Back/Forward selection and drawer restoration", "main/official deep links in both completion orders", "new selection supersedes pending boot link", "search replace and country push", "history back/forward", "archive-only state cleanup", "cross-view detail cache", "deferred mission panel, geometry retry, cache reuse, stale detail refresh and zoom exit", "mission map retains geometry, camera and controls on language changes", "cached badges on reopen and stable chart slices across languages", "deferred map CSS and single-link navigation", "map stays mounted while first search loads, fails and retries", "pagination/feed/calendar lifetimes", "real calendar wheel cancellation, throttling, bounds and listener cleanup", "actual map/archive/root render-error isolation"],
     externalTiles: "synthetic multilingual vector tiles", glyphs: "local browser fonts", images: "blocked",
   }, null, 2));
   console.log(`Browser smoke passed. Artifacts: ${artifacts}`);
 } catch (error) {
-  const body = ws?.readyState === WebSocket.OPEN ? await evaluate("document.body.innerText").catch(String) : "";
+  const body = browser.connected() ? await evaluate("document.body.innerText").catch(String) : "";
   await writeFile(join(artifacts, "errors.json"), JSON.stringify({ message: String(error), errors, consoleMessages, browserLogs, body }, null, 2));
   console.error(`Browser smoke failed. Artifacts: ${artifacts}`);
   throw error;
 } finally {
   for (const gate of heldData.values()) gate.release();
-  if (ws?.readyState === WebSocket.OPEN) {
-    try { await send("Browser.close"); } catch { /* Browser may already be closed. */ }
-    ws.close();
-  }
-  // Only close processes started by this test; never reuse a user's browser.
-  chrome.kill();
-  if (workerPreview) await workerPreview.stop();
-  else server?.kill();
-  for (const task of pending.values()) {
-    clearTimeout(task.timer);
-    task.reject(new Error("Browser test closing"));
+  try { await browser.close(); }
+  finally {
+    if (workerPreview) await workerPreview.stop();
+    else server?.kill();
   }
 }

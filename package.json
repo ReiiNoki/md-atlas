@@ -1,7 +1,7 @@
 {
   "name": "md-atlas",
   "private": true,
-  "version": "2.3.1",
+  "version": "2.3.2",
   "description": "An interactive Ingress Mission Day archive built with React, Vite and MapLibre GL.",
   "type": "module",
   "repository": {

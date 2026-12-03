@@ -1,12 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { MISSION_MAPS, missionMapLink } from "../src/domain/missionMaps.js";
+import catalog from "../src/domain/mission-map-catalog.json" with { type: "json" };
+import { getMissionMap, hasMissionMap, missionMapLink } from "../src/domain/missionMaps.js";
 import { parseUrlState, serializeUrlState } from "../src/utils/urlState.js";
 import { portalFeatures, routeFeatures } from "../src/features/map/missionRoutePreview.js";
 import { validMapPoint } from "../src/domain/geography/mapCenter.js";
 import { explorerReducer, initialExplorerState } from "../src/app/explorerState.js";
-import { prepareMissionMap } from "../src/domain/missionMapResource.js";
+import { MissionMapDetailMismatch, prepareMissionMap } from "../src/domain/missionMapResource.js";
+
+const registeredIds = [...catalog.generated, ...Object.keys(catalog.custom)];
 
 test("generic map resource handles non-Shanghai events, missing badges and gaps", () => {
   const detail = { id: "example-event", missions: [{ id: "a", title: "Official title", rating: 80 }, { id: "b" }] };
@@ -18,11 +21,14 @@ test("generic map resource handles non-Shanghai events, missing badges and gaps"
   assert.equal(missions[0].icon, null);
   assert.deepEqual(routeFeatures(missions).features.map((f) => f.geometry.coordinates), [[[2, 2], [3, 3]]]);
   assert.throws(() => prepareMissionMap(detail.id, "recorded-steps", { ...resource, missions: [row, row] }, detail));
-  assert.throws(() => prepareMissionMap(detail.id, "recorded-steps", { ...resource, missions: [{ ...row, stepIndices: undefined }, empty] }, detail));
+  const staleDetail = { ...detail, missions: [{ id: "old" }, { id: "b" }] };
+  assert.throws(() => prepareMissionMap(detail.id, "recorded-steps", resource, staleDetail), MissionMapDetailMismatch);
+  assert.throws(() => prepareMissionMap(detail.id, "recorded-steps", { ...resource, missions: [{ ...row, stepIndices: undefined }, empty] }, staleDetail),
+    (error) => /Invalid mission map row/.test(error.message) && !(error instanceof MissionMapDetailMismatch));
 });
 
 test("registered mission-map links select their own activity without adding search filters", () => {
-  for (const id of Object.keys(MISSION_MAPS)) {
+  for (const id of registeredIds) {
     const link = new URL(missionMapLink(id), "https://example.test");
     const state = parseUrlState(link);
     assert.equal(state.view, "map"); assert.equal(state.event, id); assert.equal(state.filters.query, "");
@@ -32,6 +38,10 @@ test("registered mission-map links select their own activity without adding sear
   }
   for (const pathname of ["/map/another-city", "/map/__proto__", "/map/%FF"]) {
     assert.equal(parseUrlState({ pathname }).event, null);
+  }
+  for (const id of ["another-city", "__proto__", "constructor"]) {
+    assert.equal(hasMissionMap(id), false);
+    assert.equal(getMissionMap(id), undefined);
   }
 });
 
@@ -50,11 +60,13 @@ test("returning from the archive restores explicit mission mode without filterin
 
 test("registered resources match published identities and all activities with known points are enabled", async () => {
   const { events } = JSON.parse(await readFile(new URL("../public/data/archive.json", import.meta.url)));
-  const { centers } = JSON.parse(await readFile(new URL("../src/features/map/event-display-centers.json", import.meta.url)));
-  assert.deepEqual(Object.keys(MISSION_MAPS).sort(), Object.keys(centers).sort());
-  for (const [id, config] of Object.entries(MISSION_MAPS)) {
+  const centers = JSON.parse(await readFile(new URL("../src/features/map/event-display-centers.json", import.meta.url)));
+  assert.deepEqual([...registeredIds].sort(), Object.keys(centers).sort());
+  for (const id of registeredIds) {
+    const config = getMissionMap(id);
+    const { detailPath } = events.find((event) => event.id === id);
     const data = JSON.parse(await readFile(new URL(`../public/${config.asset}`, import.meta.url)));
-    const detail = JSON.parse(await readFile(new URL(`../public/${events.find((event) => event.id === id).detailPath}`, import.meta.url)));
+    const detail = JSON.parse(await readFile(new URL(`../public/${detailPath}`, import.meta.url)));
     assert.equal(data.eventId, id);
     assert.equal(prepareMissionMap(id, config.geometry, data, detail).length, detail.missions.length);
     assert.ok(config.sources.length && config.sources.every(({ label, url }) => label && new URL(url).protocol === "https:"));
@@ -68,7 +80,7 @@ test("registered resources match published identities and all activities with kn
       assert.equal(routeFeatures(data.missions).features.length, 18);
     } else if (id === "md-shanghai-09d6") {
       assert.ok(data.missions.every((m) => m.type === null && m.icon.startsWith("https://lh3.googleusercontent.com/")));
-      const badges = JSON.parse(await readFile(new URL("../public/prototypes/shanghai-2016-badges.json", import.meta.url)));
+      const badges = JSON.parse(await readFile(new URL("../scripts/fixtures/shanghai-2016-badges.json", import.meta.url)));
       assert.equal(badges.eventId, id);
       assert.equal(badges.missions.length, 36);
       assert.deepEqual(badges.source.fields, ["missions[].id", "missions[].picture"]);
@@ -84,7 +96,9 @@ test("registered resources match published identities and all activities with kn
         const actual = lines.filter((line) => line.properties.id === mission.id).reduce((n, line) => n + line.geometry.coordinates.length - 1, 0);
         assert.equal(actual, expected, `Only consecutive steps are connected for ${mission.id}`);
       }
-    } else if (config.asset.startsWith("prototypes/mission-maps/")) {
+    } else if (catalog.generated.includes(id)) {
+      assert.equal(config.asset, `prototypes/mission-maps/${detailPath.split("/").at(-1)}`);
+      assert.deepEqual(config.sources, [{ label: "Bannergress", url: `https://bannergress.com/banner/${encodeURIComponent(id)}` }]);
       assert.equal(config.geometry, "recorded-steps");
       assert.ok(data.missions.every((m) => m.icon === null));
       assert.ok(data.missions.some((m) => m.points.length));

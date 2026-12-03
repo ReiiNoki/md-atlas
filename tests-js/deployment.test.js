@@ -57,7 +57,7 @@ test("cache rules use the same root paths as generated asset URLs", async () => 
   const paths = headers.split(/\r?\n/).filter((line) => line.startsWith("/"));
   assert.deepEqual(paths, [
     `${BASE_PATH}assets/*`, `${BASE_PATH}data/archive.json`,
-    `${BASE_PATH}data/analytics.json`, `${BASE_PATH}data/events/*`, "/*",
+    `${BASE_PATH}data/analytics.json`, `${BASE_PATH}data/analytics-v2.json`, `${BASE_PATH}data/events/*`, "/*",
   ]);
 });
 

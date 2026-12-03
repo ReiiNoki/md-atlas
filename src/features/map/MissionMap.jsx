@@ -1,24 +1,41 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import * as maplibregl from "maplibre-gl";
+import "maplibre-gl/dist/maplibre-gl.css";
 import mapWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import { LocateFixed, Minus, Plus } from "lucide-react";
 import { applyMapLanguage, createIntelMapStyle } from "./intelMapStyle";
 import { useLanguage } from "../../i18n.jsx";
 import { eventMapLocation, eventMapTitle } from "../../utils/eventMapLabel";
-import { MissionRoutePreview } from "./MissionRoutePreview.jsx";
+import { RetryableLazyView } from "../../shared/ui/RetryableLazyView";
 import { hasMissionMap, missionMapLink } from "../../domain/missionMaps.js";
 import { openMissionMapUrl } from "../../utils/urlState.js";
 import { eventDisplayPosition } from "./eventDisplayPosition.js";
+import { validCoordinates } from "../../domain/geography/mapCenter.js";
 
 // MapLibre 6 ships its worker separately; let Vite bundle its imports and
 // resolve the URL for both root and subdirectory deployments.
 maplibregl.setWorkerUrl(mapWorkerUrl);
 
+const loadMissionPanel = () => import("./MissionRoutePreview.jsx")
+  .then(({ MissionRoutePreview }) => ({ default: MissionRoutePreview }));
+
+function MissionMapPanel({ map, event, closeMissionMap }) {
+  const [epoch, setEpoch] = useState(0);
+  return (
+    <div className="mission-map-panel">
+      <RetryableLazyView load={loadMissionPanel} epoch={epoch}
+        onRetry={() => setEpoch((value) => value + 1)}
+        render={(Panel) => <Panel map={map} event={event} onClose={() => closeMissionMap()} onZoomExit={closeMissionMap} />}
+      />
+    </div>
+  );
+}
+
 function toGeoJson(events, selectedId) {
   return {
     type: "FeatureCollection",
     features: events
-      .filter((event) => typeof event.lat === "number" && typeof event.lng === "number")
+      .filter(({ lng, lat }) => validCoordinates(lng, lat))
       .map((event) => ({
         type: "Feature",
         geometry: { type: "Point", coordinates: eventDisplayPosition(event) },
@@ -205,7 +222,7 @@ export function MissionMap({ events, selectedEvent, onSelect, missionMapId, onEx
       map.on("click", ["mission-selected", "mission-points"], selectPoint);
 
       const selected = selectedRef.current;
-      if (typeof selected?.lat === "number" && typeof selected?.lng === "number") {
+      if (validCoordinates(selected?.lng, selected?.lat)) {
         map.flyTo({
           center: eventDisplayPosition(selected),
           zoom: Math.max(map.getZoom(), 4),
@@ -231,22 +248,18 @@ export function MissionMap({ events, selectedEvent, onSelect, missionMapId, onEx
     if (source) source.setData(toGeoJson(events, selectedEvent?.id));
   }, [events, selectedEvent?.id]);
 
+  const selectedId = selectedEvent?.id;
+  const [cameraLng, cameraLat] = selectedEvent ? eventDisplayPosition(selectedEvent) : [];
   useEffect(() => {
     const map = mapRef.current;
-    if (
-      preserveCamera.current || !map ||
-      typeof selectedEvent?.lat !== "number" ||
-      typeof selectedEvent?.lng !== "number"
-    ) {
-      return;
-    }
+    if (preserveCamera.current || !map || !selectedId || !validCoordinates(cameraLng, cameraLat)) return;
 
     map.flyTo({
-      center: eventDisplayPosition(selectedEvent),
+      center: [cameraLng, cameraLat],
       zoom: Math.max(map.getZoom(), 4),
       duration: 800,
     });
-  }, [selectedEvent?.id, selectedEvent?.lat, selectedEvent?.lng]);
+  }, [selectedId, cameraLng, cameraLat]);
 
   useEffect(() => { preserveCamera.current = false; }, [missionMapId]);
 
@@ -263,7 +276,7 @@ export function MissionMap({ events, selectedEvent, onSelect, missionMapId, onEx
 
   return (
     <div className="mission-map">
-      {missionMapId && readyMap && selectedEvent?.id === missionMapId ? <MissionRoutePreview key={missionMapId} map={readyMap} event={selectedEvent} onClose={() => closeMissionMap()} onZoomExit={closeMissionMap} /> : null}
+      {missionMapId && readyMap && selectedEvent?.id === missionMapId ? <MissionMapPanel key={missionMapId} map={readyMap} event={selectedEvent} closeMissionMap={closeMissionMap} /> : null}
       <div className="mission-map__canvas" ref={containerRef} />
       {mapState !== "ready" ? (
         <div className={`map-state map-state--${mapState}`} role={mapState === "loading" ? "status" : "alert"}>

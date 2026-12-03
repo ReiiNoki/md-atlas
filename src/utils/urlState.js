@@ -5,10 +5,10 @@ import { ACTIVITY_TYPES, OFFICIAL_MISSION_TYPES } from "../domain/activityTypes.
 import { EVENT_TAG_IDS } from "../domain/eventTags.js";
 
 /** Views and filter enums mirrored from the UI so links can be validated lazily. */
-export const URL_VIEWS = ["map", "archive", "calendar", "data"];
-export const URL_REGIONS = ["APAC", "EMEA", "AMER"];
-export const URL_STATUSES = ["online", "partially_offline", "scheduled", "offline"];
-export const URL_MISSION_DAY_TYPES = ACTIVITY_TYPES;
+const URL_VIEWS = ["map", "archive", "calendar", "data"];
+const URL_REGIONS = ["APAC", "EMEA", "AMER"];
+const URL_STATUSES = ["online", "partially_offline", "scheduled", "offline"];
+const URL_MISSION_DAY_TYPES = ACTIVITY_TYPES;
 
 const YEAR_PATTERN = /^\d{4}$/;
 const COUNTRY_PATTERN = /^[A-Za-z]{2}$/;

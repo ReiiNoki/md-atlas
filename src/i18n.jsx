@@ -50,10 +50,6 @@ export function LanguageProvider({ children }) {
       language,
       locale,
       setLanguage,
-      toggleLanguage: () => {
-        const index = SUPPORTED_LANGUAGES.indexOf(language);
-        setLanguage(SUPPORTED_LANGUAGES[(index + 1) % SUPPORTED_LANGUAGES.length]);
-      },
       t: (key, params) => translate(language, key, params),
       formatNumber: (number) => numberFormatter.format(number),
     };

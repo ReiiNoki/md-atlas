@@ -70,7 +70,7 @@ test("standalone search index restores mission-title search for compact summarie
     filterEvents(
       compactEvents,
       { ...INITIAL_FILTERS, query: "second mission" },
-      "second mission",
+      "  SECOND MISSION  ",
       searchIndex,
     ).map((event) => event.id),
     ["a"],

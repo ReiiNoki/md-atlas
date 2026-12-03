@@ -27,13 +27,13 @@ export function createEventDetailStore(request) {
     pending.abort();
     publish(id, IDLE);
   };
-  const load = (event) => {
-    if (!event?.detailPath || snapshot(event.id).status === "ready" || inFlight.has(event.id)) return;
+  const load = (event, refresh = false) => {
+    if (!event?.detailPath || inFlight.has(event.id) || (!refresh && snapshot(event.id).status === "ready")) return;
     const { id, detailPath } = event;
     const controller = new AbortController();
     inFlight.set(id, controller);
     publish(id, { data: null, status: "loading", error: "" });
-    Promise.resolve().then(() => request(detailPath, controller.signal)).then((data) => {
+    Promise.resolve().then(() => request(detailPath, controller.signal, refresh ? { cache: "reload" } : undefined)).then((data) => {
       if (inFlight.get(id) !== controller) return;
       if (data.id !== id) throw new Error("Event detail ID mismatch");
       inFlight.delete(id);
@@ -66,5 +66,8 @@ export function createEventDetailStore(request) {
     cancel(event.id);
     load(event);
   };
-  return { snapshot, subscribe, acquire, retry };
+  // A verified mismatch can replace a previously successful snapshot, while
+  // sharing an in-flight refresh with other consumers of the same event.
+  const refresh = (event) => load(event, true);
+  return { snapshot, subscribe, acquire, retry, refresh };
 }
