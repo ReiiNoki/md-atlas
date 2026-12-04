@@ -492,7 +492,7 @@ test("the 2026 Shanghai Banner replaces its own placeholder with 18 published mi
     assert.deepEqual(statistics.missions.map((mission) => mission[key]), detail.missions.map((mission) => mission[key]));
   }
   assert.equal(archive.events.find((entry) => entry.id === "scheduled-md-2026-bellevue").status, "scheduled");
-  assert.equal(archive.events.find((entry) => entry.id === "scheduled-md-2026-guangzhou").status, "scheduled");
+  assert.equal(archive.events.find((entry) => entry.id === "md-2026-guangzhou-5ebf").status, "online");
 });
 
 test("mission search text is deferred to a complete standalone index", () => {

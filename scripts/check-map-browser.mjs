@@ -841,8 +841,8 @@ try {
   }
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: false });
   await selectLanguage('zh');
-  assert.equal(await evaluate("document.querySelector('.event-row__average-distance b').textContent"), '—');
-  assert.equal(await evaluate("document.querySelector('.event-row__average-time b').textContent"), '—');
+  assert.equal(await evaluate("document.querySelector('.event-row__average-distance b').textContent"), formatAverageMissionDistance(firstEvent.averageMissionDistanceMeters, 'zh'));
+  assert.equal(await evaluate("document.querySelector('.event-row__average-time b').textContent"), formatAverageMissionTime(firstEvent.averageMissionTimeMilliseconds, 'zh'));
   await click(`.event-row:nth-child(${firstMissionRow + 1})`);
   await waitFor(() => visible(".mission-row"), "mission details");
   await waitFor(() => visible('.detail-art .mission-image--fallback button'), 'failed banner retains its image retry control');

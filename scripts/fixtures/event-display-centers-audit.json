@@ -2,14 +2,29 @@
   "method": "deduplicated-local-metric-geometric-median-v1",
   "purpose": "Map display only; partial records are estimates, not meeting points or navigation.",
   "source": "Bannergress mission cards (existing local snapshot)",
-  "sourceSha256": "cc80df333e343933d20b914d725ed311fb95f204d347845ca163c792be67f3b8",
-  "archiveSha256": "ae577d4ca753297d5b710f3518d2aa4533418448c96bf899f1d907a470229ee7",
+  "sourceSha256": "22a98315c23670e9c0b6d24aa574330efbfc70baa28ae97562dcb90f1c79911a",
+  "archiveSha256": "81ce81a2304c660c441cffaca64b2b0a5e79534f6550bc0e569a47d94e677d16",
   "counts": {
-    "complete": 360,
+    "complete": 361,
     "partial": 424,
-    "original": 2
+    "original": 1
   },
   "centers": {
+    "md-2026-guangzhou-5ebf": {
+      "center": [
+        113.26604963506982,
+        23.125437847324672
+      ],
+      "original": [
+        113.26548,
+        23.12865
+      ],
+      "missionCount": 24,
+      "uniquePoints": 144,
+      "validSteps": 144,
+      "steps": 144,
+      "complete": true
+    },
     "md-2026-shanghai-eac8": {
       "center": [
         121.44233304149738,
