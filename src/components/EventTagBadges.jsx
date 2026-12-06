@@ -7,11 +7,14 @@ export function EventTagBadges({ event }) {
   if (!tags.length) return null;
   return (
     <span className="event-tags" aria-label={t("eventTags")}>
-      {tags.map((tag) => (
-        <span className={`activity-type event-tag event-tag--${tag}`} key={tag} title={t("eventTagMosaicMdDescription")}>
-          {t(EVENT_TAG_MESSAGES[tag])}
-        </span>
-      ))}
+      {tags.map((tag) => {
+        const key = EVENT_TAG_MESSAGES[tag];
+        return (
+          <span className={`activity-type event-tag event-tag--${tag}`} key={tag} title={t(`${key}Description`)}>
+            {t(key)}
+          </span>
+        );
+      })}
     </span>
   );
 }

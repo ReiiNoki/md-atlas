@@ -18,6 +18,7 @@ import { MAP_LABEL_SOURCE } from "../src/features/map/intelMapStyle.js";
 import { createBrowserSession, sleep } from "./browser-session.mjs";
 import { labelTile } from "./map-browser-fixtures.mjs";
 import { BASE_PATH } from "../site.config.js";
+import { hasMissionMap } from "../src/domain/missionMaps.js";
 import { startWorkersPreview } from "./workers-preview.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -163,6 +164,17 @@ async function intercept({ requestId, request }) {
   if (corruptArchive && request.url.endsWith('/data/archive.json')) {
     const payload = corruptArchive === 'map'
       ? { events: [{ ...firstEvent, title: { invalid: true } }] } : { events: null };
+    await send('Fetch.fulfillRequest', { requestId, responseCode: 200,
+      responseHeaders: [{ name: 'Content-Type', value: 'application/json' }],
+      body: Buffer.from(JSON.stringify(payload)).toString('base64') });
+    return;
+  }
+  // Keep missing-artwork coverage deterministic even after the last scheduled
+  // placeholder is replaced by a real Banner. Do not alter published data or
+  // the first two mission fixtures used by detail/retry tests.
+  if (request.url.endsWith('/data/archive.json')) {
+    const payload = JSON.parse(await readFile(resolve(root, 'public/data/archive.json'), 'utf8'));
+    payload.events = payload.events.map((event) => event.id === events[8].id ? { ...event, picture: null } : event);
     await send('Fetch.fulfillRequest', { requestId, responseCode: 200,
       responseHeaders: [{ name: 'Content-Type', value: 'application/json' }],
       body: Buffer.from(JSON.stringify(payload)).toString('base64') });
@@ -521,7 +533,15 @@ try {
   assert.ok(await evaluate("window.__smokeCanvas === document.querySelector('.mission-map canvas')"));
   await send("Input.dispatchMouseEvent", { type: "mousePressed", button: "left", clickCount: 1, ...point });
   await send("Input.dispatchMouseEvent", { type: "mouseReleased", button: "left", clickCount: 1, ...point });
-  await waitFor(() => visible(".detail-panel.is-open"), "marker selection");
+  if (hasMissionMap(defaultMapEvent.id)) {
+    // Real Banners now replace every scheduled placeholder. Clicking their
+    // city marker opens the existing task-map view, not the compact overview.
+    await waitFor(() => visible('.mission-map-panel'), 'city marker opens task map');
+    await send('Page.navigate', { url: pageUrl });
+    await waitFor(mapReady, 'ordinary map after task-map check');
+    await click('.event-feed__upcoming-card');
+  }
+  await waitFor(() => visible(".map-workspace > .detail-panel.is-open"), "marker selection overview");
   if (!defaultMapEvent.picture) {
     await waitFor(() => evaluate(`(() => {
       const image = document.querySelector('.detail-art .mission-image--placeholder img');
@@ -536,14 +556,14 @@ try {
     assert.equal(await evaluate("new URL(document.querySelector('.detail-art .mission-image--placeholder img').src).pathname"),
       `${BASE_PATH}event-placeholder-detail.webp`);
   }
-  assert.ok(await evaluate(`(() => {
+  await waitFor(() => evaluate(`(() => {
     const h = document.querySelector('.intel-workspace--map .detail-panel__heading');
     const r = h.getBoundingClientRect();
     const c = h.querySelector('button').getBoundingClientRect();
     const m = h.querySelector('.detail-actions__map').getBoundingClientRect();
     return c.top - r.top <= 4 && Math.abs(r.right - c.right - 17) <= 2 &&
       Math.abs(c.right - m.right) <= 2 && m.top - c.bottom >= 2;
-  })()`), "Desktop drawer actions share a right edge without overlapping");
+  })()`), "Desktop drawer actions settle after opening without overlapping");
   const desktopDetailScreenshot = await send('Page.captureScreenshot');
   await writeFile(join(artifacts, 'detail-desktop.png'), Buffer.from(desktopDetailScreenshot.data, 'base64'));
   await click(".detail-panel__heading button");

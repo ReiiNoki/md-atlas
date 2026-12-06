@@ -2,12 +2,12 @@
   "method": "deduplicated-local-metric-geometric-median-v1",
   "purpose": "Map display only; partial records are estimates, not meeting points or navigation.",
   "source": "Bannergress mission cards (existing local snapshot)",
-  "sourceSha256": "22a98315c23670e9c0b6d24aa574330efbfc70baa28ae97562dcb90f1c79911a",
-  "archiveSha256": "81ce81a2304c660c441cffaca64b2b0a5e79534f6550bc0e569a47d94e677d16",
+  "sourceSha256": "f39d892da1ccae0037d756a9fa984eb318d81e9c2490c54aca53eeedfe4f87b5",
+  "archiveSha256": "059271e9ca5d321594adcacfb8b056ef9a287cd53cdd183327793baf5daa76d9",
   "counts": {
-    "complete": 361,
+    "complete": 363,
     "partial": 424,
-    "original": 1
+    "original": 0
   },
   "centers": {
     "md-2026-guangzhou-5ebf": {
@@ -23,6 +23,36 @@
       "uniquePoints": 144,
       "validSteps": 144,
       "steps": 144,
+      "complete": true
+    },
+    "md-2026-bellevue-9c3a": {
+      "center": [
+        -122.18919104032202,
+        47.612911678516305
+      ],
+      "original": [
+        -122.189267,
+        47.565651
+      ],
+      "missionCount": 18,
+      "uniquePoints": 108,
+      "validSteps": 108,
+      "steps": 108,
+      "complete": true
+    },
+    "ultraman-md-2026-8aa2": {
+      "center": [
+        -118.24043546033064,
+        34.04900296491692
+      ],
+      "original": [
+        -118.237866,
+        34.045604
+      ],
+      "missionCount": 12,
+      "uniquePoints": 68,
+      "validSteps": 72,
+      "steps": 72,
       "complete": true
     },
     "md-2026-shanghai-eac8": {

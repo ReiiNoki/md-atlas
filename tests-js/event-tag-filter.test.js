@@ -49,7 +49,7 @@ test("the console exposes a separate labeled selector without supplementary hint
   assert.match(selector, /option value="mosaic-md" selected=""[^>]*>拼图 MD/);
   assert.equal((html.match(/value="mosaic-md"/g) ?? []).length, 1, "the label must not also appear as a mutually exclusive type");
   assert.doesNotMatch(html, /event-tag-filter-hint|filter-console__hint|未标注不代表不是拼图 MD/);
-  assert.deepEqual(EVENT_TAG_IDS, ["mosaic-md"]);
+  assert.deepEqual(EVENT_TAG_IDS, ["mosaic-md", "acg"]);
 });
 
 test("tag chips are localized, independently clearable and omitted after reset", () => {
