@@ -14,9 +14,9 @@ test("Guangzhou 2026 replaces only its placeholder with 24 real published missio
   assert.equal(event.status, "online"); assert.equal(event.missionDayType, "md-standard");
   assert.equal(event.lat, 23.12865); assert.equal(event.lng, 113.26548);
   assert.equal(event.picture, "https://api.bannergress.com/bnrs/pictures/22471a444efb98ca845b5588dca2acae");
-  assert.equal(event.missionCount, 24); assert.equal(event.averageRating, null); assert.equal(event.completions, null);
-  assert.equal(event.missionDistanceSampleCount, 24); assert.equal(event.missionTimeSampleCount, 0);
-  assert.equal(event.averageMissionTimeMilliseconds, null);
+  assert.equal(event.missionCount, 24); assert.equal(event.averageRating, 77.4629); assert.equal(event.completions, 4730);
+  assert.equal(event.missionDistanceSampleCount, 24); assert.equal(event.missionTimeSampleCount, 24);
+  assert.equal(event.averageMissionTimeMilliseconds, 1011321.5416666666);
   const detail = await load(event.detailPath);
   assert.equal(detail.timezone, "Asia/Shanghai"); assert.equal(detail.date, detail.endDate);
   assert.equal(detail.onlineMissionCount, 24); assert.equal(detail.offlineMissionCount, 0);
@@ -26,7 +26,7 @@ test("Guangzhou 2026 replaces only its placeholder with 24 real published missio
   assert.equal(detail.missions[0].title, "MD 2026: 广州，南越王宫");
   assert.equal(detail.missions[23].id, "7752914720ba436f9a0cb6d5187145a3.1c");
   assert.equal(detail.missions[23].title, "MD 2026: 广州，广州火车站");
-  assert.ok(detail.missions.every((m) => m.status === "published" && ["author", "authorFaction", "rating", "completions", "timeMilliseconds"].every((k) => m[k] === null)));
+  assert.ok(detail.missions.every((m) => m.status === "published" && m.author === "NIAMission02" && m.authorFaction === "ENLIGHTENED" && Number.isFinite(m.rating) && Number.isInteger(m.completions) && m.completions >= 0 && m.timeMilliseconds > 0));
   const search = await load("data/search-index.json");
   assert.ok(search[event.id].includes("南越王宫") && search[event.id].includes("广州火车站"));
   assert.equal(archive.events.find((e) => e.id === "md-2026-shanghai-eac8").averageRating, 90.7805);

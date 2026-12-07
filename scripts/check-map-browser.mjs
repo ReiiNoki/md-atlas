@@ -539,7 +539,9 @@ try {
     await waitFor(() => visible('.mission-map-panel'), 'city marker opens task map');
     await send('Page.navigate', { url: pageUrl });
     await waitFor(mapReady, 'ordinary map after task-map check');
-    await click('.event-feed__upcoming-card');
+    // Once the final announced MD is past, the default is a history row,
+    // not an upcoming card. Open the same event without inventing future data.
+    await click(`.event-feed [data-event-id=${JSON.stringify(defaultMapEvent.id)}]`);
   }
   await waitFor(() => visible(".map-workspace > .detail-panel.is-open"), "marker selection overview");
   if (!defaultMapEvent.picture) {

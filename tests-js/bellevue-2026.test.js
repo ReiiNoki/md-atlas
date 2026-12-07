@@ -14,9 +14,9 @@ test("Bellevue 2026 replaces its exact placeholder with 18 published tasks and n
   assert.equal(event.status, "online"); assert.equal(event.missionDayType, "md-standard");
   assert.equal(event.lat, 47.565651); assert.equal(event.lng, -122.189267);
   assert.equal(event.picture, "https://api.bannergress.com/bnrs/pictures/b680067fc3a03cb58d789902a37ba29d");
-  assert.equal(event.missionCount, 18); assert.equal(event.averageRating, null); assert.equal(event.completions, null);
-  assert.equal(event.missionDistanceSampleCount, 18); assert.equal(event.missionTimeSampleCount, 0);
-  assert.equal(event.averageMissionTimeMilliseconds, null);
+  assert.equal(event.missionCount, 18); assert.equal(event.averageRating, 97.5522); assert.equal(event.completions, 602);
+  assert.equal(event.missionDistanceSampleCount, 18); assert.equal(event.missionTimeSampleCount, 18);
+  assert.ok(Math.abs(event.averageMissionTimeMilliseconds - 468975.8333333333) < 1e-6);
   const detail = await load(event.detailPath);
   assert.equal(detail.timezone, "America/Los_Angeles"); assert.equal(detail.date, detail.endDate);
   assert.equal(detail.onlineMissionCount, 18); assert.equal(detail.offlineMissionCount, 0);
@@ -26,7 +26,7 @@ test("Bellevue 2026 replaces its exact placeholder with 18 published tasks and n
   assert.equal(detail.missions[0].title, "MD 2026: Bellevue, Newcastle Beach");
   assert.equal(detail.missions[17].id, "093304db5a8b4ab583b76cdcddf94cd4.1c");
   assert.equal(detail.missions[17].title, "MD 2026: Bellevue, Crossroads Park");
-  assert.ok(detail.missions.every((m) => m.status === "published" && ["author", "authorFaction", "rating", "completions", "timeMilliseconds"].every((k) => m[k] === null)));
+  assert.ok(detail.missions.every((m) => m.status === "published" && m.author === "NIAMission01" && m.authorFaction === "RESISTANCE" && Number.isFinite(m.rating) && Number.isInteger(m.completions) && m.completions >= 0 && m.timeMilliseconds > 0));
   const search = await load("data/search-index.json");
   assert.ok(search[event.id].includes("Newcastle Beach") && search[event.id].includes("Crossroads Park"));
   assert.equal(archive.events.find((e) => e.id === "md-2026-guangzhou-5ebf").missionCount, 24);

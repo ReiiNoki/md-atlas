@@ -12,10 +12,10 @@ test("Ultraman Los Angeles is a separate official MD, not an archive-only anime 
   assert.equal(event.date, "2026-12-05"); assert.equal(event.countryCode, "US"); assert.equal(event.region, "AMER");
   assert.equal(event.missionDayType, "md-standard"); assert.equal(event.status, "online");
   assert.deepEqual(event.tags, ["acg"]);
-  assert.equal(event.missionCount, 12); assert.equal(event.averageRating, null); assert.equal(event.completions, null);
+  assert.equal(event.missionCount, 12); assert.equal(event.averageRating, 100); assert.equal(event.completions, 248);
   assert.equal(event.lat, 34.045604); assert.equal(event.lng, -118.237866);
   assert.equal(event.picture, "https://api.bannergress.com/bnrs/pictures/152160b45f57df11dfb10e519c77da21");
-  assert.equal(event.missionTimeSampleCount, 2); assert.equal(event.averageMissionTimeMilliseconds, 202163); assert.equal(event.missionDistanceSampleCount, 12);
+  assert.equal(event.missionTimeSampleCount, 12); assert.equal(event.averageMissionTimeMilliseconds, 324298.5); assert.equal(event.missionDistanceSampleCount, 12);
   const detail = await load(event.detailPath);
   assert.equal(detail.timezone, "America/Los_Angeles"); assert.equal(detail.date, detail.endDate);
   assert.deepEqual(detail.tags, event.tags);
@@ -25,8 +25,7 @@ test("Ultraman Los Angeles is a separate official MD, not an archive-only anime 
   assert.equal(detail.missions[0].title, "Ultraman MD 2026: Lux Humans");
   assert.equal(detail.missions[11].id, "c9ad47ddf5e9478eba2744544cd1885e.1c");
   assert.equal(detail.missions[11].title, "Ultraman MD 2026: Rafu Bussan");
-  assert.ok(detail.missions.every((m) => m.status === "published" && ["author", "authorFaction", "rating", "completions"].every((k) => m[k] === null)));
-  assert.deepEqual(detail.missions.map((m) => m.timeMilliseconds), [null, 165005, 239321, null, null, null, null, null, null, null, null, null]);
+  assert.ok(detail.missions.every((m) => m.status === "published" && m.author === "NIAMission01" && m.authorFaction === "RESISTANCE" && m.rating === 100 && Number.isInteger(m.completions) && m.completions >= 0 && m.timeMilliseconds > 0));
   const other = archive.events.find((e) => e.id === "md-2026-bellevue-9c3a");
   assert.equal(other.date, event.date); assert.equal(other.missionCount, 18);
   const supplemental = await load("data/official-missions.json");
