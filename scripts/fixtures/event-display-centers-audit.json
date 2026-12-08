@@ -2,10 +2,10 @@
   "method": "deduplicated-local-metric-geometric-median-v1",
   "purpose": "Map display only; partial records are estimates, not meeting points or navigation.",
   "source": "Bannergress mission cards (existing local snapshot)",
-  "sourceSha256": "f39d892da1ccae0037d756a9fa984eb318d81e9c2490c54aca53eeedfe4f87b5",
-  "archiveSha256": "57dccfa9545c64863b87733fac8beb568a03796515283d83571974c29581dd42",
+  "sourceSha256": "82e24411f544181756c281435587cc3c88754b5b6e6254bb9fb697f06482001a",
+  "archiveSha256": "fac21c243899b7295fab46273f63c4625139958867cd7f1e7ea20ab8b9de4734",
   "counts": {
-    "complete": 363,
+    "complete": 364,
     "partial": 424,
     "original": 0
   },
@@ -158,6 +158,21 @@
       "uniquePoints": 107,
       "validSteps": 108,
       "steps": 108,
+      "complete": true
+    },
+    "md-2026-darmstadt-a42c": {
+      "center": [
+        8.654253537949923,
+        49.8741340254898
+      ],
+      "original": [
+        8.657821,
+        49.875023
+      ],
+      "missionCount": 24,
+      "uniquePoints": 171,
+      "validSteps": 171,
+      "steps": 171,
       "complete": true
     },
     "md-2026-asahikawa-ee08": {

@@ -38,10 +38,15 @@ for (const [id, author, faction, rating, completions, distance, time, ratings, c
     }
   });
 }
-test("54 new genuine Intel records resolve the recent publisher gaps without changing inventory", () => {
-  assert.equal(archive.meta.eventCount, 787);
-  assert.equal(archive.meta.missionCount, 15475);
-  assert.deepEqual(archive.meta.dataQuality, { eventsWithoutDate: 6, missionsWithoutDistance: 0, missionsWithoutTime: 4, missionsWithoutPublisher: 0, missionsWithoutPublisherFaction: 0 });
+test("the 54 verified recent Intel records remain complete as other events are added", () => {
+  assert.equal(expected.reduce((total, row) => total + row[7].length, 0), 54);
+  for (const [id, , , rating, completions, , , ratings] of expected) {
+    const event = archive.events.find((entry) => entry.id === id);
+    assert.equal(event.missionCount, ratings.length);
+    assert.equal(event.missionTimeSampleCount, ratings.length);
+    assert.equal(event.averageRating, rating);
+    assert.equal(event.completions, completions);
+  }
   assert.deepEqual(archive.events.find((e) => e.id === "ultraman-md-2026-8aa2").tags, ["acg"]);
   assert.equal(archive.events.find((e) => e.id === "md-2026-shanghai-eac8").averageRating, 90.7805);
 });
