@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { BASE_PATH } from "../site.config.js";
 import { INITIAL_FILTERS } from "../src/domain/archive.js";
+import { EVENT_TAG_IDS } from "../src/domain/eventTags.js";
 import { parseUrlState, serializeUrlState } from "../src/utils/urlState.js";
 import { explorerReducer, initialExplorerState, resolveExplorerSelection, resolveExplorerEvent, writeExplorerUrl } from "../src/app/explorerState.js";
 
@@ -65,7 +66,12 @@ test("tag links work in all MD views and stay separate from primary types", () =
   }
   assert.equal(parse("archive", "?type=mosaic-md").filters.missionDayType, "all");
   assert.equal(parse("archive", "?type=mosaic-md").filters.eventTag, "all");
-  for (const value of ["unknown", "MOSAIC-MD", "toString", "all", ""]) {
+  for (const tag of EVENT_TAG_IDS) {
+    const state = parse("archive", `?tag=${tag}`);
+    assert.equal(state.filters.eventTag, tag);
+    assert.equal(serializeUrlState(state).search, `?tag=${tag}`);
+  }
+  for (const value of ["unknown", "MOSAIC-MD", "toString", "all", "", "special_event", "campus-science"]) {
     const state = parse("archive", `?tag=${value}`);
     assert.equal(state.filters.eventTag, "all");
     assert.equal(serializeUrlState(state).search, "");

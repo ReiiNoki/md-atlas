@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { expandAnalytics, filterEvents, INITIAL_FILTERS } from "../src/domain/archive.js";
+import { EVENT_TAG_IDS, knownEventTags } from "../src/domain/eventTags.js";
 
 const publicRoot = new URL("../public/", import.meta.url);
 const archive = JSON.parse(await readFile(new URL("data/archive.json", publicRoot), "utf8"));
@@ -65,6 +66,8 @@ test("every event has its published detail file without depending on maintenance
     assert.equal(detail.id, event.id);
     assert.equal(event.address, detail.address);
     assert.equal(detail.missionCount, event.missionCount);
+    assert.deepEqual(detail.tags, event.tags);
+    if (event.tags) assert.deepEqual(knownEventTags(event), event.tags);
     assert.ok(Array.isArray(detail.missions));
     if (!(event.status === "scheduled" && detail.missions.length === 0)) {
       assert.equal(detail.missions.length, event.missionCount);
@@ -150,7 +153,7 @@ test("New Taipei Christmasland is a standard MD with a separate audited mosaic l
   assert.equal(event.title, "新北耶誕城");
   assert.equal(event.date, "2015-12-05");
   assert.equal(event.missionDayType, "md-standard");
-  assert.deepEqual(event.tags, ["mosaic-md"]);
+  assert.deepEqual(event.tags, ["mosaic-md", "festival"]);
   assert.equal(event.missionCount, 18);
   const detail = JSON.parse(await readFile(new URL(event.detailPath, publicRoot), "utf8"));
   assert.equal(detail.missionDayType, event.missionDayType);
@@ -188,7 +191,7 @@ test("seven audited mosaic MDs retain independent types and intersect with real 
     const event = tagged.find((entry) => entry.id === id);
     assert.equal(event.date, date);
     assert.equal(event.missionDayType, type);
-    assert.deepEqual(event.tags, ["mosaic-md"]);
+    assert.ok(event.tags.includes("mosaic-md"));
     assert.equal(event.missionCount, count);
     const detail = JSON.parse(await readFile(new URL(event.detailPath, publicRoot), "utf8"));
     assert.equal(detail.missionDayType, type);
@@ -197,6 +200,50 @@ test("seven audited mosaic MDs retain independent types and intersect with real 
     assert.equal(officialMissions.events.some((entry) => entry.id === id), false);
   }
   assert.ok(["md-penang-b331", "md-penang-heritage-22d6"].every((id) => !tagged.some((event) => event.id === id)));
+});
+
+test("each approved tag has reviewed archive results without reclassifying MDs", () => {
+  const examples = {
+    "mosaic-md": "新北耶誕城-9203",
+    food: "md-penang-b331",
+    festival: "新北耶誕城-9203",
+    art: "md-2022-glasgow-ad18",
+    acg: "missionday-gen-con-f582",
+    "historical-figures": "md-2026-shanghai-eac8",
+    "war-remembrance": "md-2022-stolpersteine-berlin-0d29",
+    religion: "md-2026-hong-kong-63da",
+    "city-history": "md-penang-heritage-22d6",
+    nature: "md-2024-goyang-0a04",
+    "special-activity": "mdas-missionday-at-sea-f883",
+  };
+  assert.deepEqual(EVENT_TAG_IDS, Object.keys(examples));
+  for (const [tag, id] of Object.entries(examples)) {
+    const results = filterEvents(archive.events, { ...INITIAL_FILTERS, eventTag: tag });
+    assert.ok(results.some((event) => event.id === id), tag);
+  }
+  const food = filterEvents(archive.events, { ...INITIAL_FILTERS, eventTag: "food" });
+  for (const id of ["md-penang-b331", "md-2023-bangkok-d651", "md-2024-macau-local-gourmet-2b86"]) {
+    assert.ok(food.some((event) => event.id === id), id);
+  }
+  for (const id of ["md-penang-heritage-22d6", "md-2025-桃園-6401", "md-2024-台南-d613"]) {
+    assert.ok(!food.some((event) => event.id === id), id);
+  }
+  const sea = archive.events.find((event) => event.id === examples["special-activity"]);
+  assert.equal(sea.missionDayType, "md-standard");
+  assert.equal(sea.missionCount, 8);
+  assert.ok(!officialMissions.events.some((event) => event.id === sea.id));
+});
+
+test("Berlin EXO5 and Tottori can be filtered by their reviewed themes without changing MD type", () => {
+  for (const [id, eventTag, missionDayType, missionCount] of [
+    ["md-exo5-berlin-fd47", "war-remembrance", "md-xma", 24],
+    ["mdtt-9c40", "nature", "md-standard", 12],
+  ]) {
+    const filters = { ...INITIAL_FILTERS, eventTag, missionDayType };
+    const event = filterEvents(archive.events, filters).find((entry) => entry.id === id);
+    assert.ok(event, id);
+    assert.equal(event.missionCount, missionCount);
+  }
 });
 
 test("the 2026 Denver banner replaces its placeholder without overwriting the 2016 event", async () => {
@@ -466,7 +513,7 @@ test("the 2026 Shanghai Banner replaces its own placeholder with 18 published mi
   assert.ok(Math.abs(event.averageMissionDistanceMeters - 481.6666666666667) < 1e-9);
   assert.equal(event.missionTimeSampleCount, 18);
   assert.ok(Math.abs(event.averageMissionTimeMilliseconds - 912472.6111111111) < 1e-6);
-  assert.equal(event.tags, undefined, "do not infer a mosaic label from portrait artwork");
+  assert.deepEqual(event.tags, ["historical-figures"], "portrait artwork does not establish a mosaic label");
   const detail = JSON.parse(await readFile(new URL(event.detailPath, publicRoot), "utf8"));
   assert.equal(detail.timezone, "Asia/Shanghai");
   assert.equal(detail.date, detail.endDate);
@@ -491,6 +538,7 @@ test("the 2026 Shanghai Banner replaces its own placeholder with 18 published mi
   for (const key of ["id", "title", "author", "authorFaction", "rating", "completions", "distanceMeters", "timeMilliseconds"]) {
     assert.deepEqual(statistics.missions.map((mission) => mission[key]), detail.missions.map((mission) => mission[key]));
   }
+  assert.equal(archive.events.find((entry) => entry.id === "md-2026-bellevue-9c3a").status, "online");
   assert.equal(archive.events.find((entry) => entry.id === "md-2026-guangzhou-5ebf").status, "online");
 });
 

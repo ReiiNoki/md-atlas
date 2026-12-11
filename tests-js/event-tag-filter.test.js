@@ -10,7 +10,7 @@ const [renderer, consoleView, chipsView] = await loadJsxModules(
   "/tests-js/helpers/render-jsx.jsx", "/src/components/FilterConsole.jsx", "/src/components/ActiveFilters.jsx",
 );
 const events = [
-  { id: "standard", title: "New Taipei", year: 2015, region: "APAC", countryCode: "TW", missionDayType: "md-standard", tags: ["mosaic-md"], status: "online" },
+  { id: "standard", title: "New Taipei", year: 2015, region: "APAC", countryCode: "TW", missionDayType: "md-standard", tags: ["mosaic-md", "festival"], status: "online" },
   { id: "xma", title: "Milan", year: 2015, region: "EMEA", countryCode: "IT", missionDayType: "md-xma", tags: ["mosaic-md"], status: "offline" },
   { id: "untagged", title: "Unreviewed", year: 2015, region: "EMEA", countryCode: "IT", missionDayType: "md-xma", status: "online" },
   { id: "malformed", title: "Bad tags", missionDayType: "md-standard", tags: "mosaic-md" },
@@ -22,6 +22,7 @@ test("a tag filter selects reviewed labels and treats missing labels as unknown,
   assert.deepEqual(ids({}), events.map((e) => e.id));
   assert.deepEqual(ids({ eventTag: undefined }), events.map((e) => e.id), "older filter objects remain compatible");
   assert.deepEqual(ids({ eventTag: "mosaic-md" }), ["standard", "xma"]);
+  assert.deepEqual(ids({ eventTag: "festival" }), ["standard"]);
   assert.deepEqual(ids({ eventTag: "unsupported" }), []);
   assert.deepEqual(activeFilterEntries(INITIAL_FILTERS), []);
   assert.deepEqual(activeFilterEntries({ ...INITIAL_FILTERS, eventTag: "mosaic-md" }), [["eventTag", "mosaic-md"]]);
@@ -49,7 +50,11 @@ test("the console exposes a separate labeled selector without supplementary hint
   assert.match(selector, /option value="mosaic-md" selected=""[^>]*>拼图 MD/);
   assert.equal((html.match(/value="mosaic-md"/g) ?? []).length, 1, "the label must not also appear as a mutually exclusive type");
   assert.doesNotMatch(html, /event-tag-filter-hint|filter-console__hint|未标注不代表不是拼图 MD/);
-  assert.deepEqual(EVENT_TAG_IDS, ["mosaic-md", "acg"]);
+  assert.deepEqual(EVENT_TAG_IDS, [
+    "mosaic-md", "food", "festival", "art", "acg", "historical-figures", "war-remembrance",
+    "religion", "city-history", "nature", "special-activity",
+  ]);
+  for (const tag of EVENT_TAG_IDS) assert.ok(selector.includes(`value="${tag}"`), tag);
 });
 
 test("tag chips are localized, independently clearable and omitted after reset", () => {

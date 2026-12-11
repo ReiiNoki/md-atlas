@@ -1,10 +1,34 @@
+import { messages } from "../i18n/messages.js";
+
 // Labels supplement (never replace) md-standard / md-xma / md-lite.
-export const EVENT_TAG_MESSAGES = Object.freeze({ "mosaic-md": "eventTagMosaicMd", acg: "eventTagAcg" });
-export const EVENT_TAG_IDS = Object.freeze(Object.keys(EVENT_TAG_MESSAGES));
-const searchTerms = Object.freeze({
-  acg: ["acg", "动漫", "動漫", "anime", "comics", "games"],
-  "mosaic-md": ["mosaic-md", "Mosaic MD", "拼图 MD", "拼图MD", "拼圖 MD", "拼圖MD", "メダルアートMD"],
+export const EVENT_TAG_MESSAGES = Object.freeze({
+  "mosaic-md": "eventTagMosaicMd",
+  food: "eventTagFood",
+  festival: "eventTagFestival",
+  art: "eventTagArt",
+  acg: "eventTagAcg",
+  "historical-figures": "eventTagHistoricalFigures",
+  "war-remembrance": "eventTagWarRemembrance",
+  religion: "eventTagReligion",
+  "city-history": "eventTagCityHistory",
+  nature: "eventTagNature",
+  "special-activity": "eventTagSpecialActivity",
 });
+export const EVENT_TAG_IDS = Object.freeze(Object.keys(EVENT_TAG_MESSAGES));
+const aliases = {
+  "mosaic-md": ["拼图MD", "拼圖 MD", "拼圖MD"],
+  festival: ["節慶民俗"],
+  art: ["藝術主題"],
+  acg: ["动漫", "動漫", "anime", "comics", "games"],
+  "historical-figures": ["歷史名人"],
+  "war-remembrance": ["戰爭與歷史紀念"],
+  religion: ["宗教主題"],
+  "city-history": ["城市歷史"],
+  "special-activity": ["特別活動", "special event"],
+};
+const searchTerms = Object.fromEntries(Object.entries(EVENT_TAG_MESSAGES).map(([tag, key]) => [
+  tag, [tag, ...Object.values(messages).map((language) => language[key]), ...(aliases[tag] ?? [])],
+]));
 
 export function knownEventTags(event) {
   return Array.isArray(event?.tags)

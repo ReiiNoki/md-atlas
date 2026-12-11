@@ -2,8 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { INITIAL_FILTERS, filterEvents, matchesQuery } from "../src/domain/archive.js";
 import { eventActivityType, ACTIVITY_TYPES } from "../src/domain/activityTypes.js";
-import { knownEventTags } from "../src/domain/eventTags.js";
-import { translate } from "../src/i18n/messages.js";
+import { EVENT_TAG_MESSAGES, knownEventTags } from "../src/domain/eventTags.js";
+import { messages, translate } from "../src/i18n/messages.js";
 import { loadJsxModules } from "./helpers/load-jsx.mjs";
 
 const [renderer, badges, table, detail] = await loadJsxModules(
@@ -31,11 +31,19 @@ test("tags are searchable without the deferred mission search index", () => {
   assert.deepEqual(knownEventTags({ tags: "mosaic-md" }), []);
 });
 
-test("tag labels and explanations are localized and untagged events render no badge", () => {
-  for (const language of ["zh", "en", "ja"]) {
-    for (const key of ["eventTags", "eventTagMosaicMd", "eventTagMosaicMdDescription"]) assert.notEqual(translate(language, key), key);
+test("all tag labels and explanations are localized, searchable and shown with the correct tooltip", () => {
+  for (const [tag, key] of Object.entries(EVENT_TAG_MESSAGES)) {
+    const tagged = { ...event, tags: [tag] };
+    for (const language of ["zh", "en", "ja"]) {
+      const label = messages[language][key];
+      assert.ok(label, `${language}: ${key}`);
+      assert.ok(messages[language][`${key}Description`], `${language}: ${key}Description`);
+      assert.equal(matchesQuery(tagged, label), true, label);
+    }
+    const html = renderer.renderLocalized(badges.EventTagBadges, { event: tagged });
+    assert.ok(html.includes(`title="${translate("zh", `${key}Description`)}"`), tag);
+    assert.ok(html.includes(`>${translate("zh", key)}</span>`), tag);
   }
-  assert.match(renderer.renderLocalized(badges.EventTagBadges, { event }), /拼图 MD/);
   assert.equal(renderer.renderLocalized(badges.EventTagBadges, { event: {} }), "");
 });
 
