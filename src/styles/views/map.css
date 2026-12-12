@@ -19,11 +19,17 @@
   .maplibregl-popup-content strong { color: var(--color-text); font-family: var(--font-heading); font-size: 16px; }
   .maplibregl-popup-content span { color: var(--color-text-secondary); }
 
-  .map-control-dock { position: absolute; right: 20px; bottom: 76px; z-index: 800; display: grid; width: 44px; overflow: hidden; border-radius: var(--radius-sm); background: var(--color-surface); box-shadow: var(--shadow-panel); }
+  .map-control-dock { position: absolute; right: 20px; bottom: 76px; z-index: 800; display: grid; width: 44px; border-radius: var(--radius-sm); background: var(--color-surface); box-shadow: var(--shadow-panel); }
   .map-workspace:has(> .detail-panel.is-open) .map-control-dock { right: 432px; }
   .map-control-dock button { display: grid; width: 44px; height: 44px; place-items: center; padding: 0; border: 0; border-bottom: 1px solid var(--color-divider); color: var(--color-text-secondary); background: transparent; cursor: pointer; }
-  .map-control-dock button:last-child { border-bottom: 0; }
+  .map-control-dock button:first-child { border-radius: var(--radius-sm) var(--radius-sm) 0 0; }
   .map-control-dock button:hover { color: var(--color-cyan); background: var(--color-surface-hover); }
+  .map-basemap-switch { position: relative; display: grid; width: 44px; height: 44px; place-items: center; border-radius: 0 0 var(--radius-sm) var(--radius-sm); color: var(--color-text-secondary); }
+  .map-basemap-switch:hover, .map-basemap-switch:focus-within { color: var(--color-cyan); background: var(--color-surface-hover); }
+  .map-basemap-switch:focus-within { box-shadow: inset 0 0 0 2px var(--color-cyan); }
+  .map-basemap-switch select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .map-basemap-switch option { color: var(--color-text); background: var(--color-surface); }
+  .map-basemap-note { position: absolute; right: calc(100% + 6px); bottom: 0; width: max-content; max-width: min(160px, 50vw); padding: 5px 8px; border-radius: var(--radius-sm); color: var(--color-text-secondary); background: var(--color-surface); box-shadow: var(--shadow-panel); font-size: 11px; }
 
   .selection-strip { position: absolute; top: 20px; left: 20px; z-index: 500; display: flex; min-height: 42px; align-items: center; gap: 10px; max-width: calc(100% - 460px); padding: 0 14px; border-radius: var(--radius-sm); color: var(--color-text-secondary); background: rgb(17 25 30 / 92%); box-shadow: var(--shadow-panel); }
   .selection-strip i { width: 8px; height: 8px; flex: 0 0 auto; border-radius: 50%; background: var(--color-amber); }

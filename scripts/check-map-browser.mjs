@@ -15,6 +15,7 @@ import { displayCityName } from "../src/domain/geography/locations.js";
 import { eventMapLocation } from "../src/utils/eventMapLabel.js";
 import { formatAverageMissionDistance, formatAverageMissionTime } from "../src/utils/missionAverages.js";
 import { MAP_LABEL_SOURCE } from "../src/features/map/intelMapStyle.js";
+import { BASEMAPS } from "../src/features/map/basemaps.js";
 import { createBrowserSession, sleep } from "./browser-session.mjs";
 import { labelTile } from "./map-browser-fixtures.mjs";
 import { BASE_PATH } from "../site.config.js";
@@ -119,6 +120,10 @@ let panelGeometryAttempts = 0;
 let failPanelGeometry = false;
 let serveStaleLocaleDetail = false;
 let localeDetailAttempts = 0;
+const rasterHosts = new Map(Object.entries(BASEMAPS).filter(([, provider]) => provider.tiles)
+  .map(([id, provider]) => [new URL(provider.tiles[0]).hostname, id]));
+const rasterRequests = new Map();
+const rasterFixture = "R0lGODlhAQABAIAAAAABAAACAgAh+QQAAAAAACwAAAAAAQABAAACAkQBADs=";
 const heldData = new Map();
 let corruptDetail = false;
 let corruptArchive = null;
@@ -130,7 +135,16 @@ function pauseData(path) {
   return gate;
 }
 async function intercept({ requestId, request }) {
-  const path = new URL(request.url).pathname;
+  const url = new URL(request.url);
+  const raster = rasterHosts.get(url.hostname);
+  if (raster) {
+    rasterRequests.set(raster, url);
+    await send("Fetch.fulfillRequest", { requestId, responseCode: 200,
+      responseHeaders: [{ name: "Content-Type", value: "image/gif" }, { name: "Access-Control-Allow-Origin", value: "*" }],
+      body: rasterFixture });
+    return;
+  }
+  const path = url.pathname;
   if (path === panelDetailPath) panelDetailAttempts += 1;
   if (path === localeDetailPath) {
     localeDetailAttempts += 1;
@@ -236,6 +250,11 @@ async function click(selector) {
 }
 const view = (index) => click(`.intel-tabs button:nth-child(${index})`);
 const visible = (selector) => evaluate(`Boolean(document.querySelector(${JSON.stringify(selector)}))`);
+const chooseBasemap = (id) => evaluate(`(() => {
+  const select = document.querySelector('.map-basemap-switch select');
+  Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(select, ${JSON.stringify(id)});
+  select.dispatchEvent(new Event('change', { bubbles: true }));
+})()`);
 // Drive the calendar period through its native selects, one control at a time,
 // because the month control resolves against the currently active year.
 async function setCalendarPeriod(year, month) {
@@ -254,7 +273,8 @@ try {
   await send("Page.enable");
   await send("Runtime.enable");
   await send("Log.enable");
-  await send("Fetch.enable", { patterns: [{ urlPattern: "*tiles.openfreemap.org/*" }, { urlPattern: "*api.bannergress.com/*" }, { urlPattern: localeBadgeImage }, { urlPattern: "*/data/*" }, { urlPattern: `*${panelGeometryPath}` }] });
+  await send("Fetch.enable", { patterns: [{ urlPattern: "*tiles.openfreemap.org/*" }, { urlPattern: "*api.bannergress.com/*" }, { urlPattern: localeBadgeImage }, { urlPattern: "*/data/*" }, { urlPattern: `*${panelGeometryPath}` },
+    ...[...rasterHosts.keys()].map((host) => ({ urlPattern: `https://${host}/*` }))] });
   await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
   await send("Page.addScriptToEvaluateOnNewDocument", { source: `
     // MapLibre 6 Worker protocol, observed only in this isolated test browser.
@@ -347,6 +367,26 @@ try {
   assert.ok(await evaluate(`performance.getEntriesByType('resource').some(({name}) => /MissionRoutePreview(?:[.-]|$)/.test(new URL(name).pathname))`));
   await waitFor(() => visible(".mission-route-icon:not([hidden])"), "mission map zoomed to city");
   await evaluate("window.__missionPanelCanvas = document.querySelector('.mission-map canvas')");
+  assert.equal(rasterRequests.size, 0, "OpenFreeMap does not request third-party street tiles");
+  await click(".mission-route-icon:not([hidden])");
+  await waitFor(() => visible(".mission-route-icon.is-selected"), "mission selected before switching basemaps");
+  await sleep(600);
+  await click(".mission-route-preview__actions button:nth-child(2)");
+  await evaluate(`window.__basemapIcon = document.querySelector('.mission-route-icon.is-selected');
+    window.__basemapIconRect = window.__basemapIcon.getBoundingClientRect().toJSON();`);
+  for (const [id, credit] of [["google", "Google Maps"], ["tencent", "腾讯地图"], ["amap", "高德地图"]]) {
+    await chooseBasemap(id);
+    await waitFor(async () => rasterRequests.has(id) && await visible(`.mission-map[data-basemap="${id}"]`), `${id} street raster tile requested`);
+    await waitFor(() => evaluate(`document.querySelector('.maplibregl-ctrl-attrib')?.textContent.includes(${JSON.stringify(credit)})`), `${id} attribution visible`);
+    assert.ok(await evaluate(`(() => {
+      const icon = document.querySelector('.mission-route-icon.is-selected');
+      const bounds = icon?.getBoundingClientRect();
+      return icon === window.__basemapIcon && Math.abs(bounds.x - window.__basemapIconRect.x) < 4 &&
+        Math.abs(bounds.y - window.__basemapIconRect.y) < 4 &&
+        window.__missionPanelCanvas === document.querySelector('.mission-map canvas') &&
+        document.querySelector('.mission-route-preview').dataset.pathsShown === 'false';
+    })()`), `${id} preserves the canvas, selected badge, its position and route visibility`);
+  }
   for (let step = 0; step < 8 && await visible(".mission-route-preview"); step += 1) {
     await click(".map-control-dock button:nth-child(2)");
     await sleep(450);
@@ -369,6 +409,10 @@ try {
   serveStaleLocaleDetail = false;
   await click(".mission-route-preview [role='alert'] button");
   await waitFor(() => visible(".mission-route-icon:not([hidden])"), "retry with fresh detail renders mission icons");
+  await waitFor(() => evaluate(`document.querySelector('.mission-map').dataset.basemap === 'intel' &&
+    document.querySelector('.map-basemap-switch select')?.value === 'amap' && Boolean(document.querySelector('.map-basemap-note'))`),
+    'AMap preference persists and falls back outside mainland coverage');
+  await chooseBasemap('intel');
   assert.equal(localeDetailAttempts, staleAttempts + 1, "Mismatch retry replaces the cached detail");
   const cachedBadgeVisible = () => evaluate(`Array.from(document.querySelectorAll('.mission-route-icon img'))
     .some(img => img.src === ${JSON.stringify(localeBadgeImage)} && img.naturalWidth > 0)`);

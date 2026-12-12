@@ -10,6 +10,7 @@ import { eventMapTitle } from "../../utils/eventMapLabel.js";
 import { loadBannergressBadges } from "./bannergressBadges.js";
 import { MapSelectionSummary } from "./MapSelectionSummary.jsx";
 import { missionBounds, portalFeatures, routeFeatures, ROUTE_MIN_ZOOM } from "./missionRoutePreview.js";
+import { BASEMAP_COORDINATES_CHANGED } from "./basemaps.js";
 
 const labels = {
   zh: { title: "任务地图", note: "任务均为任意顺序；虚线仅为来源点序连线，不是必走顺序或步行导航。", incomplete: "虚线仅连接资料中相邻的已知点位，缺失处断开。不代表必走顺序或步行导航。", fit: "查看全部任务", hide: "隐藏路径", show: "显示路径", choose: "选择任务", all: "全部任务", loading: "正在加载任务图标与点位…", error: "任务图层加载失败", retry: "重试", zoom: "放大到城市后显示任务图标", icon: "原始图标暂不可用", intel: "在 Intel 查看", collapse: "收起面板", expand: "展开面板", close: "退出任务地图", missing: "个点位坐标缺失", pointList: "Portal 列表", unnamedPoint: "未命名点位" },
@@ -23,7 +24,7 @@ const SELECTABLE_LAYERS = [PORTAL_LAYER, PATH_LAYER];
 const MISSION_MAP_FIT = { missionMapFit: true };
 const pointName = (title, fallback) => typeof title === "string" && title.trim() ? title.trim() : fallback;
 
-export function MissionRoutePreview({ map, event, onClose, onZoomExit }) {
+export function MissionRoutePreview({ map, event, onClose, onZoomExit, projectPoint }) {
   const { language } = useLanguage();
   const text = labels[language];
   const { id: eventId } = event;
@@ -84,7 +85,7 @@ export function MissionRoutePreview({ map, event, onClose, onZoomExit }) {
     const controller = new AbortController();
     const markers = [];
     const activityVisibility = [];
-    let alive = true, clickFeature, hoverPortal, updateZoom, frame, portalPopup, activePoint;
+    let alive = true, clickFeature, hoverPortal, updateZoom, reproject, frame, portalPopup, activePoint;
     let hoveringPortal = false;
     const clearPortal = () => {
       portalPopup?.remove();
@@ -127,8 +128,8 @@ export function MissionRoutePreview({ map, event, onClose, onZoomExit }) {
           link.textContent = label;
           return link.outerHTML;
         }).filter(Boolean).join(" · ");
-        map.addSource("preview-routes", { type: "geojson", data: routeFeatures(missions), ...(attribution ? { attribution } : {}) });
-        map.addSource("preview-portals", { type: "geojson", data: portalFeatures(missions) });
+        map.addSource("preview-routes", { type: "geojson", data: routeFeatures(missions, projectPoint), ...(attribution ? { attribution } : {}) });
+        map.addSource("preview-portals", { type: "geojson", data: portalFeatures(missions, projectPoint) });
         map.addLayer({ id: PATH_LAYER, type: "line", source: "preview-routes", minzoom: ROUTE_MIN_ZOOM,
           paint: { "line-color": "#42d6df", "line-width": 1.5, "line-opacity": 0.55, "line-dasharray": [2, 2] } });
         map.addLayer({ id: PORTAL_LAYER, type: "circle", source: "preview-portals", minzoom: ROUTE_MIN_ZOOM,
@@ -153,7 +154,7 @@ export function MissionRoutePreview({ map, event, onClose, onZoomExit }) {
               if (panel.current?.contains(document.activeElement)) panel.current.querySelector(".mission-route-preview__toggle")?.focus();
               setCollapsed(true);
             }
-            map.fitBounds(missionBounds([mission]), { padding: padding(), maxZoom: 15.5, duration: 500 }, MISSION_MAP_FIT);
+            map.fitBounds(missionBounds([mission], projectPoint), { padding: padding(), maxZoom: 15.5, duration: 500 }, MISSION_MAP_FIT);
           }
         };
         const updateBadgeTitle = ({ element, mission }) => {
@@ -177,11 +178,18 @@ export function MissionRoutePreview({ map, event, onClose, onZoomExit }) {
           const element = document.createElement("button"); element.type = "button"; element.className = "mission-route-icon";
           element.setAttribute("aria-label", mission.title); element.setAttribute("aria-pressed", "false"); element.dataset.missionId = mission.id;
           element.addEventListener("click", (e) => { e.stopPropagation(); choose(mission.id, true); });
-          const marker = new maplibregl.Marker({ element }).setLngLat(mission.points[0]).addTo(map);
+          const marker = new maplibregl.Marker({ element }).setLngLat(projectPoint(mission.points[0])).addTo(map);
           const badge = { marker, element, mission };
           renderBadge(badge, mission.icon);
           markers.push(badge);
         }
+        reproject = () => {
+          clearPortal();
+          map.getSource("preview-routes").setData(routeFeatures(missions, projectPoint));
+          map.getSource("preview-portals").setData(portalFeatures(missions, projectPoint));
+          for (const { marker, mission } of markers) marker.setLngLat(projectPoint(mission.points[0]));
+        };
+        map.on(BASEMAP_COORDINATES_CHANGED, reproject);
         updateZoom = () => {
           const hidden = map.getZoom() < ROUTE_MIN_ZOOM;
           if (hidden) clearPortal();
@@ -204,7 +212,7 @@ export function MissionRoutePreview({ map, event, onClose, onZoomExit }) {
         map.on("mousemove", PORTAL_LAYER, hoverPortal);
         map.on("mouseleave", PORTAL_LAYER, clearPortal);
         map.on("click", SELECTABLE_LAYERS, clickFeature);
-        const fit = () => { choose(""); map.fitBounds(missionBounds(missions), { padding: padding(), maxZoom: 12.5, duration: 600 }, MISSION_MAP_FIT); };
+        const fit = () => { choose(""); map.fitBounds(missionBounds(missions, projectPoint), { padding: padding(), maxZoom: 12.5, duration: 600 }, MISSION_MAP_FIT); };
         actions.current = { fit, choose, toggle: (visible) => {
           if (!visible) clearPortal();
           for (const layer of SELECTABLE_LAYERS) map.setLayoutProperty(layer, "visibility", visible ? "visible" : "none");
@@ -233,6 +241,7 @@ export function MissionRoutePreview({ map, event, onClose, onZoomExit }) {
     return () => {
       alive = false; controller.abort(); cancelAnimationFrame(frame); actions.current = null;
       if (updateZoom) map.off("zoom", updateZoom);
+      if (reproject) map.off(BASEMAP_COORDINATES_CHANGED, reproject);
       if (clickFeature) map.off("click", SELECTABLE_LAYERS, clickFeature);
       if (hoverPortal) {
         map.off("mousemove", PORTAL_LAYER, hoverPortal);
@@ -246,7 +255,7 @@ export function MissionRoutePreview({ map, event, onClose, onZoomExit }) {
         for (const id of ["preview-portals", "preview-routes"]) if (map.getSource(id)) map.removeSource(id);
       }
     };
-  }, [map, eventId, config, geometry, detail.data]);
+  }, [map, eventId, config, geometry, detail.data, projectPoint]);
 
   const error = geometryError || layerError || detail.status === "error";
   const retry = () => {

@@ -2,8 +2,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import mapWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
-import { LocateFixed, Minus, Plus } from "lucide-react";
-import { applyMapLanguage, createIntelMapStyle } from "./intelMapStyle";
+import { Layers, LocateFixed, Minus, Plus } from "lucide-react";
+import { applyMapLanguage, createIntelMapStyle, intelMapStyle } from "./intelMapStyle";
+import { attachBasemapSwitcher, BASEMAP_COORDINATES_CHANGED, BASEMAPS, DEFAULT_BASEMAP, readBasemapPreference, storeBasemapPreference } from "./basemaps.js";
 import { useLanguage } from "../../i18n.jsx";
 import { eventMapLocation, eventMapTitle } from "../../utils/eventMapLabel";
 import { RetryableLazyView } from "../../shared/ui/RetryableLazyView";
@@ -19,26 +20,26 @@ maplibregl.setWorkerUrl(mapWorkerUrl);
 const loadMissionPanel = () => import("./MissionRoutePreview.jsx")
   .then(({ MissionRoutePreview }) => ({ default: MissionRoutePreview }));
 
-function MissionMapPanel({ map, event, closeMissionMap }) {
+function MissionMapPanel({ map, event, closeMissionMap, projectPoint }) {
   const [epoch, setEpoch] = useState(0);
   return (
     <div className="mission-map-panel">
       <RetryableLazyView load={loadMissionPanel} epoch={epoch}
         onRetry={() => setEpoch((value) => value + 1)}
-        render={(Panel) => <Panel map={map} event={event} onClose={() => closeMissionMap()} onZoomExit={closeMissionMap} />}
+        render={(Panel) => <Panel map={map} event={event} onClose={() => closeMissionMap()} onZoomExit={closeMissionMap} projectPoint={projectPoint} />}
       />
     </div>
   );
 }
 
-function toGeoJson(events, selectedId) {
+function toGeoJson(events, selectedId, projectPoint) {
   return {
     type: "FeatureCollection",
     features: events
       .filter(({ lng, lat }) => validCoordinates(lng, lat))
       .map((event) => ({
         type: "Feature",
-        geometry: { type: "Point", coordinates: eventDisplayPosition(event) },
+        geometry: { type: "Point", coordinates: projectPoint(eventDisplayPosition(event)) },
         properties: {
           id: event.id,
           title: event.title,
@@ -65,10 +66,10 @@ function createPopupContent(properties, language) {
   return content;
 }
 
-function addEventLayers(map, events, selectedId) {
+function addEventLayers(map, events, selectedId, projectPoint) {
   map.addSource("mission-days", {
     type: "geojson",
-    data: toGeoJson(events, selectedId),
+    data: toGeoJson(events, selectedId, projectPoint),
   });
 
   map.addLayer({
@@ -112,6 +113,19 @@ export function MissionMap({ events, selectedEvent, onSelect, missionMapId, onEx
   const onSelectRef = useRef(onSelect);
   const [mapState, setMapState] = useState("loading");
   const [readyMap, setReadyMap] = useState(null);
+  const [preferredBasemap, setPreferredBasemap] = useState(readBasemapPreference);
+  const preferredRef = useRef(preferredBasemap);
+  const basemap = useRef(null);
+  const [{ active, reason }, setBasemapStatus] = useState({ active: DEFAULT_BASEMAP, reason: null });
+  const projectPoint = useCallback((point) => basemap.current?.project(point) ?? point, []);
+  const selectBasemap = (id) => {
+    if (!Object.hasOwn(BASEMAPS, id)) return;
+    preferredRef.current = id;
+    setPreferredBasemap(id);
+    storeBasemapPreference(id);
+    basemap.current?.select(id);
+  };
+  const basemapLabel = (id) => t(BASEMAPS[id].label);
   const preserveCamera = useRef(false);
   const closeMissionMap = useCallback((fromZoom = false) => {
     if (fromZoom) {
@@ -204,17 +218,26 @@ export function MissionMap({ events, selectedEvent, onSelect, missionMapId, onEx
       } else onSelectRef.current(id);
     };
 
+    let loaded = false;
     const loadTimeout = window.setTimeout(() => setMapState("error"), 15_000);
     map.on("error", () => {
-      if (!map.loaded()) setMapState("error");
+      if (!loaded && !map.loaded()) setMapState("error");
     });
 
     map.on("load", () => {
+      loaded = true;
       window.clearTimeout(loadTimeout);
       setMapState("ready");
       setReadyMap(map);
       applyMapLanguage(map, languageRef.current);
-      addEventLayers(map, eventsRef.current, selectedRef.current?.id);
+      addEventLayers(map, eventsRef.current, selectedRef.current?.id, projectPoint);
+      map.on(BASEMAP_COORDINATES_CHANGED, () => {
+        closePopup();
+        map.getSource("mission-days").setData(toGeoJson(eventsRef.current, selectedRef.current?.id, projectPoint));
+      });
+      basemap.current = attachBasemapSwitcher(map, intelMapStyle.layers.filter(({ source }) => source).map(({ id }) => id),
+        (active, reason) => setBasemapStatus({ active, reason }));
+      basemap.current.select(preferredRef.current);
       ["mission-points", "mission-selected"].forEach((layer) => {
         map.on("mouseenter", layer, openPopup);
         map.on("mouseleave", layer, closePopup);
@@ -224,7 +247,7 @@ export function MissionMap({ events, selectedEvent, onSelect, missionMapId, onEx
       const selected = selectedRef.current;
       if (validCoordinates(selected?.lng, selected?.lat)) {
         map.flyTo({
-          center: eventDisplayPosition(selected),
+          center: projectPoint(eventDisplayPosition(selected)),
           zoom: Math.max(map.getZoom(), 4),
           duration: 800,
         });
@@ -237,16 +260,18 @@ export function MissionMap({ events, selectedEvent, onSelect, missionMapId, onEx
       popupRef.current?.remove();
       popupRef.current = null;
       popupPropertiesRef.current = null;
+      basemap.current?.destroy();
+      basemap.current = null;
       map.remove();
       mapRef.current = null;
     };
-  }, []);
+  }, [projectPoint]);
 
   useEffect(() => {
     const map = mapRef.current;
     const source = map?.getSource("mission-days");
-    if (source) source.setData(toGeoJson(events, selectedEvent?.id));
-  }, [events, selectedEvent?.id]);
+    if (source) source.setData(toGeoJson(events, selectedEvent?.id, projectPoint));
+  }, [events, projectPoint, selectedEvent?.id]);
 
   const selectedId = selectedEvent?.id;
   const [cameraLng, cameraLat] = selectedEvent ? eventDisplayPosition(selectedEvent) : [];
@@ -255,11 +280,11 @@ export function MissionMap({ events, selectedEvent, onSelect, missionMapId, onEx
     if (preserveCamera.current || !map || !selectedId || !validCoordinates(cameraLng, cameraLat)) return;
 
     map.flyTo({
-      center: [cameraLng, cameraLat],
+      center: projectPoint([cameraLng, cameraLat]),
       zoom: Math.max(map.getZoom(), 4),
       duration: 800,
     });
-  }, [selectedId, cameraLng, cameraLat]);
+  }, [selectedId, cameraLng, cameraLat, projectPoint]);
 
   useEffect(() => { preserveCamera.current = false; }, [missionMapId]);
 
@@ -267,7 +292,7 @@ export function MissionMap({ events, selectedEvent, onSelect, missionMapId, onEx
     if (!navigator.geolocation) return;
     navigator.geolocation.getCurrentPosition(({ coords }) => {
       mapRef.current?.flyTo({
-        center: [coords.longitude, coords.latitude],
+        center: projectPoint([coords.longitude, coords.latitude]),
         zoom: 7,
         duration: 800,
       });
@@ -275,8 +300,8 @@ export function MissionMap({ events, selectedEvent, onSelect, missionMapId, onEx
   };
 
   return (
-    <div className="mission-map">
-      {missionMapId && readyMap && selectedEvent?.id === missionMapId ? <MissionMapPanel key={missionMapId} map={readyMap} event={selectedEvent} closeMissionMap={closeMissionMap} /> : null}
+    <div className="mission-map" data-basemap={active}>
+      {missionMapId && readyMap && selectedEvent?.id === missionMapId ? <MissionMapPanel key={missionMapId} map={readyMap} event={selectedEvent} closeMissionMap={closeMissionMap} projectPoint={projectPoint} /> : null}
       <div className="mission-map__canvas" ref={containerRef} />
       {mapState !== "ready" ? (
         <div className={`map-state map-state--${mapState}`} role={mapState === "loading" ? "status" : "alert"}>
@@ -312,6 +337,13 @@ export function MissionMap({ events, selectedEvent, onSelect, missionMapId, onEx
         >
           <LocateFixed size={20} strokeWidth={1.35} />
         </button>
+        <label className="map-basemap-switch" title={`${t("mapBasemap")}: ${basemapLabel(preferredBasemap)}`}>
+          <Layers size={20} strokeWidth={1.35} aria-hidden="true" />
+          <select aria-label={t("mapBasemap")} value={preferredBasemap} onChange={(event) => selectBasemap(event.target.value)}>
+            {Object.keys(BASEMAPS).map((id) => <option key={id} value={id}>{basemapLabel(id)}</option>)}
+          </select>
+        </label>
+        {reason ? <span className="map-basemap-note" role="status">{t(reason)}</span> : null}
       </div>
     </div>
   );
