@@ -52,7 +52,7 @@ test("the console exposes a separate labeled selector without supplementary hint
   assert.doesNotMatch(html, /event-tag-filter-hint|filter-console__hint|未标注不代表不是拼图 MD/);
   assert.deepEqual(EVENT_TAG_IDS, [
     "mosaic-md", "food", "festival", "art", "acg", "historical-figures", "war-remembrance",
-    "religion", "city-history", "nature", "special-activity",
+    "religion", "city-history", "nature", "special-activity", "nl-1331",
   ]);
   for (const tag of EVENT_TAG_IDS) assert.ok(selector.includes(`value="${tag}"`), tag);
 });

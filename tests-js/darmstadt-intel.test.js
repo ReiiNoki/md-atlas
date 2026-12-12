@@ -17,7 +17,8 @@ test("Darmstadt real December Intel capture preserves all 24 ratings, counters a
   assert.deepEqual(detail.missions.map((m) => m.timeMilliseconds), [831665,524871,627667,667755,1073497,545227,543041,916579,1224885,3787749,1224195,1135022,1134619,830323,711552,1149110,1275096,1147774,1531303,1217438,807470,1513261,1375783,1043036]);
   assert.ok(detail.missions.every((m) => m.author === "MDNIA03" && m.authorFaction === "ENLIGHTENED"));
   assert.equal(detail.missions[0].distanceMeters, 467.2);
-  assert.equal(event.tags, undefined);
+  assert.deepEqual(event.tags, ["nl-1331"]);
+  assert.deepEqual(detail.tags, event.tags);
   for (const [id, rating, completions] of [["md-2026-guangzhou-5ebf",77.4629,4730],["md-2026-bellevue-9c3a",97.5522,602],["ultraman-md-2026-8aa2",100,248],["md-2026-shanghai-eac8",90.7805,3649]]) {
     const previous = archive.events.find((e) => e.id === id);
     assert.equal(previous.averageRating, rating);

@@ -16,7 +16,7 @@ test("Darmstadt 2026 is a September Standard MD with 24 original published tasks
   assert.equal(event.lat, 49.875023); assert.equal(event.lng, 8.657821);
   assert.equal(event.picture, "https://api.bannergress.com/bnrs/pictures/0c001a9f6d3db53b564e39d5cbe6755c");
   assert.equal(event.missionCount, 24); assert.equal(event.averageRating, 89.2658); assert.equal(event.completions, 2543);
-  assert.equal(event.tags, undefined, "no inferred science, campus or mosaic theme");
+  assert.deepEqual(event.tags, ["nl-1331"], "documented meetup only; no inferred science, campus or mosaic theme");
   assert.equal(event.missionDistanceSampleCount, 24); assert.equal(event.missionTimeSampleCount, 24);
   assert.ok(Math.abs(event.averageMissionDistanceMeters - 771.1416666666665) < 1e-8);
   assert.ok(Math.abs(event.averageMissionTimeMilliseconds - 1118288.25) < 1e-6);

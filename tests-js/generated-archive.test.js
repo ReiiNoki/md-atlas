@@ -215,6 +215,7 @@ test("each approved tag has reviewed archive results without reclassifying MDs",
     "city-history": "md-penang-heritage-22d6",
     nature: "md-2024-goyang-0a04",
     "special-activity": "mdas-missionday-at-sea-f883",
+    "nl-1331": "md2023-nashville-3478",
   };
   assert.deepEqual(EVENT_TAG_IDS, Object.keys(examples));
   for (const [tag, id] of Object.entries(examples)) {
@@ -232,6 +233,24 @@ test("each approved tag has reviewed archive results without reclassifying MDs",
   assert.equal(sea.missionDayType, "md-standard");
   assert.equal(sea.missionCount, 8);
   assert.ok(!officialMissions.events.some((event) => event.id === sea.id));
+});
+
+test("NL-1331 marks documented visits, not every anomaly with a Portal", () => {
+  const filters = { ...INITIAL_FILTERS, eventTag: "nl-1331" };
+  const tagged = new Map(filterEvents(archive.events, filters).map((event) => [event.id, event]));
+  for (const id of ["md-frisco-2018-6a88", "md2023-nashville-3478", "md-2026-darmstadt-a42c"]) {
+    assert.equal(tagged.get(id)?.missionDayType, "md-standard", id);
+  }
+  for (const id of ["md-2023-jacksonville-73eb", "md-2025-tucson-0da5", "md2026-denver-ff0a"]) {
+    assert.equal(tagged.get(id)?.missionDayType, "md-xma", id);
+  }
+  for (const id of ["md-2024-seattle-b901", "md-2026-hong-kong-63da", "md-2023-benton-3dfd", "mdas-missionday-at-sea-f883"]) {
+    assert.ok(archive.events.some((event) => event.id === id), id);
+    assert.equal(tagged.has(id), false, id);
+  }
+  for (const query of ["1331", "NL1331", "NL-1331 聯動"]) {
+    assert.equal(filterEvents([tagged.get("md2023-nashville-3478")], { ...INITIAL_FILTERS, query }).length, 1, query);
+  }
 });
 
 test("Berlin EXO5 and Tottori can be filtered by their reviewed themes without changing MD type", () => {

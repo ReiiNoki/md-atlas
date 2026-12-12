@@ -3,7 +3,7 @@
   "purpose": "Map display only; partial records are estimates, not meeting points or navigation.",
   "source": "Bannergress mission cards (existing local snapshot)",
   "sourceSha256": "82e24411f544181756c281435587cc3c88754b5b6e6254bb9fb697f06482001a",
-  "archiveSha256": "0c053a9ae2d1a1d2d6d3b1b8bed5d22401aeb1eb9b9cc971abe4f9d86bd2558b",
+  "archiveSha256": "eb4e75e03e215f69ca2f0c1142f6916f21d09a1ec3429fce6fc1f7d0ad1abf1b",
   "counts": {
     "complete": 364,
     "partial": 424,

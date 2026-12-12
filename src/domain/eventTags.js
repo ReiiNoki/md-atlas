@@ -13,6 +13,7 @@ export const EVENT_TAG_MESSAGES = Object.freeze({
   "city-history": "eventTagCityHistory",
   nature: "eventTagNature",
   "special-activity": "eventTagSpecialActivity",
+  "nl-1331": "eventTagNl1331",
 });
 export const EVENT_TAG_IDS = Object.freeze(Object.keys(EVENT_TAG_MESSAGES));
 const aliases = {
@@ -25,6 +26,7 @@ const aliases = {
   religion: ["宗教主題"],
   "city-history": ["城市歷史"],
   "special-activity": ["特別活動", "special event"],
+  "nl-1331": ["NL1331", "NL-1331 聯動", "NL‑1331"],
 };
 const searchTerms = Object.fromEntries(Object.entries(EVENT_TAG_MESSAGES).map(([tag, key]) => [
   tag, [tag, ...Object.values(messages).map((language) => language[key]), ...(aliases[tag] ?? [])],
